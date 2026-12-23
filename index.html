@@ -1,0 +1,3525 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小学4年算数「角の大きさ」学習プリント作成アプリ</title>
+  <style>
+    /* =====================================================================
+       デザイントークン & ベーススタイル（外部ライブラリ・外部フォント不要）
+       ===================================================================== */
+    :root {
+      --bg-app: #eef2f7;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #d8e1ec;
+      --border-strong: #b8c7da;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+
+      /* 領域別アクセントカラー */
+      --d1: #2563eb;
+      --d1-bg: #eff6ff;
+      --d1-border: #bfdbfe;
+
+      --d2: #059669;
+      --d2-bg: #ecfdf5;
+      --d2-border: #a7f3d0;
+
+      --d3: #d97706;
+      --d3-bg: #fffbeb;
+      --d3-border: #fde68a;
+
+      --d4: #7c3aed;
+      --d4-bg: #f5f3ff;
+      --d4-border: #ddd6fe;
+
+      --answer-red: #dc2626;
+      --answer-red-soft: #fef2f2;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-paper: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+
+      --font-ui: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      --font-print: "Hiragino Maru Gothic ProN", "UD Digi Kyokasho N-R", "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-ui);
+      color: var(--text-main);
+      background: var(--bg-app);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 画面モード切り替え（PCデスクトップでは設定画面を100vh・縦スクロールなしに収める） */
+    body.mode-settings {
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    body.mode-preview {
+      min-height: 100vh;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* =====================================================================
+       上部ナビゲーション（設定画面用）
+       ===================================================================== */
+    .app-topbar {
+      height: 58px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #1e3a8a);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .brand-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* 2画面切替タブ */
+    .screen-tabs {
+      display: flex;
+      background: var(--bg-app);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .screen-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .screen-tab:hover {
+      color: var(--text-main);
+    }
+
+    .screen-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .topbar-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 13px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .topbar-status strong {
+      color: var(--primary);
+    }
+
+    /* =====================================================================
+       設定画面（100vh 横長グリッドレイアウト：縦スクロールなし & 余白最適化）
+       ===================================================================== */
+    #settingsScreen {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .settings-shell {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      max-height: 760px; /* 大画面で縦に間延びしスカスカになるのを防止 */
+      display: grid;
+      grid-template-columns: minmax(0, 1.72fr) minmax(360px, 1.02fr);
+      gap: clamp(14px, 1.5vw, 22px);
+      padding: clamp(14px, 2vh, 22px) clamp(18px, 2vw, 28px);
+      max-width: 1460px;
+      width: 100%;
+      margin: auto;
+    }
+
+    /* 左側：4つの出題領域エリア */
+    .domains-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: clamp(10px, 1.4vh, 14px);
+    }
+
+    .panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      padding: 0 2px;
+      min-height: 36px;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: clamp(14.5px, 1.1vw, 16px);
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .panel-heading-num {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .dist-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+
+    .count-indicator {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #86efac;
+      background: #dcfce7;
+      color: #166534;
+      white-space: nowrap;
+    }
+
+    .count-indicator.warn {
+      border-color: #fcd34d;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .auto-fix-btn {
+      border: 1px solid #f59e0b;
+      background: #fff;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .auto-fix-btn:hover {
+      background: #fef3c7;
+    }
+
+    /* 2x2 出題領域カードグリッド */
+    .domains-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: clamp(12px, 1.6vh, 16px);
+    }
+
+    .domain-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: clamp(13px, 1.9vh, 18px) clamp(15px, 1.6vw, 21px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(8px, 1.3vh, 12px);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .domain-card.enabled[data-domain="d1"] { border-color: var(--d1-border); border-top-color: var(--d1); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08); }
+    .domain-card.enabled[data-domain="d2"] { border-color: var(--d2-border); border-top-color: var(--d2); box-shadow: 0 3px 10px rgba(5, 150, 105, 0.08); }
+    .domain-card.enabled[data-domain="d3"] { border-color: var(--d3-border); border-top-color: var(--d3); box-shadow: 0 3px 10px rgba(217, 119, 6, 0.08); }
+    .domain-card.enabled[data-domain="d4"] { border-color: var(--d4-border); border-top-color: var(--d4); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.08); }
+
+    .domain-card:not(.enabled) {
+      opacity: 0.6;
+      background: #f8fafc;
+    }
+
+    .domain-head-block {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.7vh, 6px);
+    }
+
+    .domain-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .domain-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .domain-toggle input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .domain-chip {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    [data-domain="d1"] .domain-chip { background: var(--d1-bg); color: var(--d1); border: 1px solid var(--d1-border); }
+    [data-domain="d2"] .domain-chip { background: var(--d2-bg); color: var(--d2); border: 1px solid var(--d2-border); }
+    [data-domain="d3"] .domain-chip { background: var(--d3-bg); color: var(--d3); border: 1px solid var(--d3-border); }
+    [data-domain="d4"] .domain-chip { background: var(--d4-bg); color: var(--d4); border: 1px solid var(--d4-border); }
+
+    .domain-title {
+      font-size: clamp(15.5px, 1.2vw, 18px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-main);
+      cursor: pointer;
+      display: block;
+    }
+
+    /* 領域ごとの問題数ステッパー */
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .stepper.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .stepper button {
+      width: 30px;
+      height: 29px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .stepper button:hover {
+      background: #e2e8f0;
+    }
+
+    .stepper span {
+      min-width: 38px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      padding: 0 4px;
+    }
+
+    .domain-desc {
+      font-size: clamp(12.5px, 0.92vw, 13.5px);
+      color: var(--text-sub);
+      line-height: 1.42;
+      margin: 0;
+    }
+
+    /* サブ出題パターン：2列均等グリッド（3項目カードは3つ目を全幅にして4枚の高さを揃える） */
+    .sub-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(7px, 1vh, 9px);
+      align-content: center;
+      flex: 1;
+    }
+
+    .sub-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      min-height: clamp(36px, 5vh, 45px);
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: clamp(12.5px, 0.93vw, 13.8px);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-sub);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .sub-chip:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    .sub-chip input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .sub-chip:has(input:checked) {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-domain="d1"] .sub-chip:has(input:checked) { border-color: var(--d1); color: #1e40af; background: var(--d1-bg); }
+    [data-domain="d2"] .sub-chip:has(input:checked) { border-color: var(--d2); color: #065f46; background: var(--d2-bg); }
+    [data-domain="d3"] .sub-chip:has(input:checked) { border-color: var(--d3); color: #92400e; background: var(--d3-bg); }
+    [data-domain="d4"] .sub-chip:has(input:checked) { border-color: var(--d4); color: #5b21b6; background: var(--d4-bg); }
+
+    .domain-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: clamp(7px, 1vh, 10px);
+      border-top: 1px dashed var(--border);
+      font-size: clamp(12px, 0.88vw, 13px);
+      color: var(--text-sub);
+      min-height: 30px;
+    }
+
+    .mini-select {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 3px 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .domain-mini-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-sub);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* 小さなインライン確認用チェック（ドメインカードフッター） */
+    .inline-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(12px, 0.88vw, 13px);
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .inline-check input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* 右側：プリント基本設定 & 作成ボタンパネル */
+    .options-panel {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius-lg);
+      padding: clamp(14px, 2vh, 20px) clamp(16px, 1.8vw, 22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(10px, 1.4vh, 14px);
+      box-shadow: var(--shadow-sm);
+      min-height: 0;
+    }
+
+    .options-top {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(9px, 1.45vh, 14px);
+      min-height: 0;
+    }
+
+    .opt-section-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: clamp(15px, 1.12vw, 16.5px);
+      font-weight: 800;
+      color: var(--text-main);
+      padding-bottom: clamp(7px, 1vh, 10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 11px;
+    }
+
+    .field label {
+      font-size: clamp(12.5px, 0.92vw, 13.5px);
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .text-input, .num-input {
+      height: clamp(36px, 4.9vh, 42px);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 11px;
+      font-size: clamp(13.5px, 0.98vw, 14.5px);
+      font-weight: 700;
+      color: var(--text-main);
+      background: #fff;
+      width: 100%;
+      transition: border-color 0.12s, box-shadow 0.12s;
+    }
+
+    .text-input:focus, .num-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .quick-nums {
+      display: flex;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .quick-num {
+      flex: 1;
+      height: clamp(26px, 3.4vh, 30px);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .quick-num:hover {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    .ppp-group {
+      width: 100%;
+      height: clamp(36px, 4.9vh, 42px);
+      align-items: stretch;
+    }
+
+    .ppp-group button {
+      flex: 1;
+      font-size: clamp(13px, 0.95vw, 14px);
+    }
+
+    .field-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.3;
+      margin-top: 1px;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(6px, 0.95vh, 8px);
+    }
+
+    .opt-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: clamp(34px, 4.6vh, 39px);
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      font-size: clamp(12.5px, 0.92vw, 13.5px);
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .opt-check input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .opt-check.full {
+      grid-column: 1 / -1;
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    .opt-check.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .print-tip {
+      font-size: clamp(12px, 0.88vw, 12.8px);
+      line-height: 1.48;
+      color: var(--text-sub);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--primary);
+      border-radius: 7px;
+      padding: clamp(7px, 1.1vh, 10px) 11px;
+    }
+
+    /* 下部：サマリー & 作成ボタン */
+    .options-cta {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.2vh, 10px);
+      padding-top: clamp(9px, 1.4vh, 13px);
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(12.5px, 0.95vw, 13.8px);
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--bg-subtle);
+      padding: clamp(7px, 1.05vh, 9px) 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .summary-strip strong {
+      color: var(--primary);
+      font-size: clamp(14px, 1.08vw, 15.5px);
+    }
+
+    .btn-generate {
+      width: 100%;
+      height: clamp(46px, 6.2vh, 54px);
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: clamp(15px, 1.12vw, 16.5px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.30);
+      transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-generate:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.38);
+    }
+
+    .btn-generate:active {
+      transform: translateY(1px);
+    }
+
+    /* =====================================================================
+       プレビュー画面
+       ===================================================================== */
+    #previewScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #dce3ec;
+    }
+
+    .preview-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.13s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .tool-btn.active-answer {
+      background: var(--answer-red-soft);
+      border-color: #fca5a5;
+      color: var(--answer-red);
+    }
+
+    .tool-btn.primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #1d4ed8;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+    }
+
+    .tool-btn.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .toolbar-info {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 0 6px;
+    }
+
+    .sheets-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: 20px 16px 40px;
+    }
+
+    .preview-note {
+      max-width: 210mm;
+      width: 100%;
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .preview-note strong {
+      color: var(--text-main);
+    }
+
+    /* =====================================================================
+       A4プリント用紙レイアウト（画面表示 & 印刷共通で実寸 mm 設計）
+       ===================================================================== */
+    .a4-sheet {
+      width: 210mm;
+      height: 296.5mm; /* 297mmに対し0.5mm余裕を持たせて空白ページ溢出を防止 */
+      padding: 9mm 10mm 7.5mm 10mm;
+      background: #ffffff;
+      color: #111827;
+      font-family: var(--font-print);
+      box-shadow: var(--shadow-paper);
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .a4-sheet.is-answer-sheet {
+      border-top: 3px solid var(--answer-red);
+    }
+
+    /* プリントヘッダー */
+    .sheet-header {
+      border-bottom: 0.7mm solid #1e293b;
+      padding-bottom: 2.5mm;
+      margin-bottom: 3mm;
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+      flex-shrink: 0;
+    }
+
+    .sheet-header.answer-header {
+      border-bottom-color: var(--answer-red);
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4mm;
+    }
+
+    .sheet-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 2.5mm;
+      min-width: 0;
+    }
+
+    .sheet-grade-badge {
+      font-size: 9pt;
+      font-weight: 800;
+      color: #fff;
+      background: #1e3a8a;
+      padding: 0.8mm 2.4mm;
+      border-radius: 1.5mm;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sheet-grade-badge.answer-badge {
+      background: var(--answer-red);
+    }
+
+    .sheet-title {
+      font-size: 14.5pt;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: 0.02em;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-title.answer-title {
+      color: #991b1b;
+    }
+
+    .sheet-no-badge {
+      font-size: 9.5pt;
+      font-weight: 800;
+      color: #334155;
+      border: 0.4mm solid #94a3b8;
+      padding: 0.5mm 2.5mm;
+      border-radius: 1.5mm;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sheet-meta-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 4mm;
+      font-size: 9.5pt;
+    }
+
+    .meta-fields {
+      display: flex;
+      align-items: flex-end;
+      gap: 5mm;
+      flex: 1;
+    }
+
+    .meta-date {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5mm;
+      white-space: nowrap;
+    }
+
+    .meta-date .blank-s {
+      display: inline-block;
+      width: 9mm;
+      border-bottom: 0.35mm solid #334155;
+      height: 4.5mm;
+    }
+
+    .meta-name {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5mm;
+      flex: 1;
+      max-width: 92mm;
+    }
+
+    .meta-name .blank-l {
+      display: inline-block;
+      flex: 1;
+      border-bottom: 0.35mm solid #334155;
+      height: 4.5mm;
+      min-width: 35mm;
+    }
+
+    .meta-score {
+      display: flex;
+      align-items: baseline;
+      gap: 1mm;
+      border: 0.45mm solid #334155;
+      border-radius: 1.8mm;
+      padding: 0.8mm 3mm;
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 9pt;
+    }
+
+    .meta-score .score-space {
+      display: inline-block;
+      width: 11mm;
+    }
+
+    .sheet-lead {
+      font-size: 8.5pt;
+      color: #475569;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    /* 問題グリッド（2列：4問 / 6問 / 8問） */
+    .problems-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3.5mm;
+    }
+
+    .problems-grid.ppp-4 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .problems-grid.ppp-6 { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    .problems-grid.ppp-8 { grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 2.8mm 3.5mm; }
+
+    .problem-card {
+      border: 0.38mm solid #94a3b8;
+      border-radius: 2.4mm;
+      padding: 2.4mm 3mm 2mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .problem-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.8mm;
+      flex-shrink: 0;
+    }
+
+    .p-num {
+      display: inline-grid;
+      place-items: center;
+      min-width: 5.5mm;
+      height: 5.5mm;
+      border-radius: 50%;
+      background: #1e293b;
+      color: #fff;
+      font-size: 8.5pt;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 0.2mm;
+    }
+
+    .is-answer-sheet .p-num {
+      background: var(--answer-red);
+    }
+
+    .p-text {
+      font-size: 9pt;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #0f172a;
+      margin: 0;
+      flex: 1;
+    }
+
+    .ppp-8 .p-text {
+      font-size: 8.1pt;
+      line-height: 1.2;
+    }
+
+    .p-tag {
+      font-size: 6.5pt;
+      font-weight: 700;
+      padding: 0.3mm 1.5mm;
+      border-radius: 1mm;
+      border: 0.25mm solid #cbd5e1;
+      color: #475569;
+      background: #f8fafc;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .problem-figure {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0.8mm 0;
+    }
+
+    .problem-figure svg {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      overflow: visible;
+    }
+
+    /* 解答記入欄 */
+    .problem-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2mm;
+      padding-top: 1.2mm;
+      border-top: 0.28mm dashed #cbd5e1;
+      flex-shrink: 0;
+      min-height: 7.5mm;
+    }
+
+    .ppp-8 .problem-bottom {
+      min-height: 6.2mm;
+      padding-top: 0.8mm;
+    }
+
+    .formula-hint {
+      font-size: 7.6pt;
+      color: #64748b;
+      line-height: 1.25;
+      flex: 1;
+    }
+
+    .formula-hint.answer-text {
+      color: var(--answer-red);
+      font-weight: 700;
+    }
+
+    .ppp-8 .formula-hint {
+      font-size: 6.9pt;
+    }
+
+    .ans-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.45mm;
+      flex-shrink: 0;
+    }
+
+    .ans-box {
+      display: flex;
+      align-items: center;
+      gap: 1.2mm;
+      font-size: 9pt;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ans-tol {
+      font-size: 6.2pt;
+      font-weight: 700;
+      color: var(--answer-red);
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+
+    .ppp-8 .ans-tol {
+      font-size: 5.6pt;
+    }
+
+    .ans-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30mm;
+      height: 6.2mm;
+      border-bottom: 0.45mm solid #1e293b;
+      font-size: 10.5pt;
+      font-weight: 800;
+      color: var(--answer-red);
+    }
+
+    .ppp-8 .ans-slot {
+      height: 5.4mm;
+      min-width: 26mm;
+      font-size: 9.5pt;
+    }
+
+    .ans-slot.is-draw {
+      border-bottom: none;
+      font-size: 8pt;
+      min-width: 24mm;
+      justify-content: flex-end;
+    }
+
+    /* 解答の赤字制御 */
+    .show-ans-only {
+      display: none;
+    }
+
+    .show-answers .show-ans-only,
+    .is-answer-sheet .show-ans-only {
+      display: inline-flex;
+    }
+
+    svg .svg-ans-only {
+      display: none;
+    }
+
+    .show-answers svg .svg-ans-only,
+    .is-answer-sheet svg .svg-ans-only {
+      display: inline;
+    }
+
+    .show-answers .ans-placeholder,
+    .is-answer-sheet .ans-placeholder {
+      display: none;
+    }
+
+    /* プリントフッター */
+    .sheet-footer {
+      margin-top: 2mm;
+      padding-top: 1.5mm;
+      border-top: 0.25mm solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 7pt;
+      color: #64748b;
+      flex-shrink: 0;
+      gap: 3mm;
+    }
+
+    /* トースト通知（alert()不使用） */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s ease;
+    }
+
+    .toast.warn {
+      background: #b45309;
+    }
+
+    .toast.success {
+      background: #065f46;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       レスポンシブ調整（タブレット・スマホ・低解像度画面では安全にスクロール許可）
+       ===================================================================== */
+    @media (max-width: 1080px), (max-height: 660px) {
+      body.mode-settings {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      #settingsScreen {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .settings-shell {
+        grid-template-columns: 1fr;
+        max-height: none;
+        height: auto;
+      }
+      .domains-grid {
+        grid-template-rows: auto;
+      }
+      .panel-bar {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .domains-grid {
+        grid-template-columns: 1fr;
+      }
+      .sub-group {
+        grid-template-columns: 1fr;
+      }
+      .brand-badge, .topbar-status {
+        display: none;
+      }
+      .app-topbar {
+        padding: 0 12px;
+      }
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* =====================================================================
+       A4印刷専用スタイル（@media print）
+       ===================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 210mm !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+
+      #settingsScreen,
+      .preview-toolbar,
+      .preview-note,
+      .toast-container {
+        display: none !important;
+      }
+
+      #previewScreen {
+        display: block !important;
+        background: #ffffff !important;
+        min-height: auto !important;
+      }
+
+      .sheets-stage {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        gap: 0 !important;
+      }
+
+      .a4-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 296.5mm !important;
+        border-top: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .a4-sheet.has-page-break {
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .a4-sheet.is-answer-sheet {
+        border-top: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="mode-settings">
+  <!-- =================================================================
+       画面1：設定画面（PC横長 100vh・縦スクロールなし設計）
+       ================================================================= -->
+  <div id="settingsScreen">
+    <header class="app-topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 19h18"/>
+            <path d="M3 19L16 6"/>
+            <path d="M10 19a7 7 0 0 0-2.05-4.95"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">角の大きさ A4学習プリント作成</span>
+          <span class="brand-badge">小学4年・算数</span>
+        </div>
+      </div>
+
+      <nav class="screen-tabs" aria-label="画面切り替え">
+        <button type="button" class="screen-tab active" id="tabSettings" aria-current="page">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          1. 設定
+        </button>
+        <button type="button" class="screen-tab" id="tabPreview">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          2. プレビュー
+        </button>
+      </nav>
+
+      <div class="topbar-status" id="topbarStatus">
+        合計 <strong>18問</strong>（6問 × 3枚）
+      </div>
+    </header>
+
+    <main class="settings-shell">
+      <!-- 左2カラム：4つの出題領域カード -->
+      <section class="domains-panel" aria-label="出題領域の選択">
+        <div class="panel-bar">
+          <div class="panel-heading">
+            <span class="panel-heading-num">1</span>
+            <span>出題する領域とパターンを選択</span>
+          </div>
+          <div class="dist-controls">
+            <div class="segmented" role="group" aria-label="問題配分モード">
+              <button type="button" id="distEvenBtn" class="active">均等にミックス</button>
+              <button type="button" id="distCustomBtn">領域別に問数を指定</button>
+            </div>
+            <span class="count-indicator hidden" id="customCountBadge">合計 6 / 6問</span>
+            <button type="button" class="auto-fix-btn hidden" id="autoFixCountBtn">自動調整</button>
+          </div>
+        </div>
+
+        <div class="domains-grid">
+          <!-- 領域1：分度器 -->
+          <article class="domain-card enabled" data-domain="d1">
+            <div class="domain-head-block">
+              <div class="domain-top-row">
+                <label class="domain-toggle" for="d1Enabled">
+                  <input type="checkbox" id="d1Enabled" checked>
+                  <span class="domain-chip">領域1</span>
+                </label>
+                <div class="stepper disabled" id="d1Stepper" aria-label="領域1の出題数">
+                  <button type="button" data-step="d1" data-dir="-1" aria-label="減らす">−</button>
+                  <span id="d1CountVal">2</span>
+                  <button type="button" data-step="d1" data-dir="1" aria-label="増やす">＋</button>
+                </div>
+              </div>
+              <label class="domain-title" for="d1Enabled">分度器を使った測定と作図</label>
+              <p class="domain-desc">実際の分度器を当てて測れる実寸SVG図形で出題します（100%印刷推奨）。</p>
+            </div>
+            <div class="sub-group">
+              <label class="sub-chip"><input type="checkbox" id="d1AcuteObtuse" checked>鋭角・鈍角の測定</label>
+              <label class="sub-chip"><input type="checkbox" id="d1Reflex" checked>180°より大きい角</label>
+              <label class="sub-chip"><input type="checkbox" id="d1Draw" checked>指定角の作図</label>
+            </div>
+            <div class="domain-footer">
+              <label class="inline-check">
+                <input type="checkbox" id="d1FlipRandom" checked>
+                左開き・右開きを混ぜる
+              </label>
+              <span class="domain-mini-preview">1°単位（誤差±1°許容）</span>
+            </div>
+          </article>
+
+          <!-- 領域2：180度・360度 -->
+          <article class="domain-card enabled" data-domain="d2">
+            <div class="domain-head-block">
+              <div class="domain-top-row">
+                <label class="domain-toggle" for="d2Enabled">
+                  <input type="checkbox" id="d2Enabled" checked>
+                  <span class="domain-chip">領域2</span>
+                </label>
+                <div class="stepper disabled" id="d2Stepper" aria-label="領域2の出題数">
+                  <button type="button" data-step="d2" data-dir="-1" aria-label="減らす">−</button>
+                  <span id="d2CountVal">2</span>
+                  <button type="button" data-step="d2" data-dir="1" aria-label="増やす">＋</button>
+                </div>
+              </div>
+              <label class="domain-title" for="d2Enabled">一直線（180°）・1回転（360°）</label>
+              <p class="domain-desc">直線や1点のまわり、2直線の交わり（対頂角・となりの角）から計算します。</p>
+            </div>
+            <div class="sub-group">
+              <label class="sub-chip"><input type="checkbox" id="d2Line180" checked>一直線（180°）</label>
+              <label class="sub-chip"><input type="checkbox" id="d2Point360" checked>1点のまわり（360°）</label>
+              <label class="sub-chip"><input type="checkbox" id="d2Cross" checked>2直線の交わり</label>
+            </div>
+            <div class="domain-footer">
+              <label class="inline-check">
+                <input type="checkbox" id="d2UseRightMark" checked>
+                直角記号（┐）の問題も含む
+              </label>
+              <span class="domain-mini-preview">3角分割・対頂角対応</span>
+            </div>
+          </article>
+
+          <!-- 領域3：三角定規 -->
+          <article class="domain-card enabled" data-domain="d3">
+            <div class="domain-head-block">
+              <div class="domain-top-row">
+                <label class="domain-toggle" for="d3Enabled">
+                  <input type="checkbox" id="d3Enabled" checked>
+                  <span class="domain-chip">領域3</span>
+                </label>
+                <div class="stepper disabled" id="d3Stepper" aria-label="領域3の出題数">
+                  <button type="button" data-step="d3" data-dir="-1" aria-label="減らす">−</button>
+                  <span id="d3CountVal">1</span>
+                  <button type="button" data-step="d3" data-dir="1" aria-label="増やす">＋</button>
+                </div>
+              </div>
+              <label class="domain-title" for="d3Enabled">三角定規を組み合わせた問題</label>
+              <p class="domain-desc">2種類（90°・45°・45°／90°・60°・30°）を穴あきSVGで忠実に描画します。</p>
+            </div>
+            <div class="sub-group">
+              <label class="sub-chip"><input type="checkbox" id="d3Add" checked>たし算型（75°〜150°）</label>
+              <label class="sub-chip"><input type="checkbox" id="d3Sub" checked>ひき算型（15°〜60°）</label>
+              <label class="sub-chip"><input type="checkbox" id="d3Line" checked>一直線との複合型</label>
+            </div>
+            <div class="domain-footer">
+              <span class="domain-mini-preview">
+                <svg width="30" height="19" viewBox="0 0 26 16" aria-hidden="true">
+                  <polygon points="1,15 13,15 1,3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+                  <polygon points="13,15 25,15 13,2" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+                </svg>
+                色・直角印で区別（白黒対応）
+              </span>
+              <span class="domain-mini-preview">角度ヒントなし</span>
+            </div>
+          </article>
+
+          <!-- 領域4：応用問題（紙折り・時計） -->
+          <article class="domain-card enabled" data-domain="d4">
+            <div class="domain-head-block">
+              <div class="domain-top-row">
+                <label class="domain-toggle" for="d4Enabled">
+                  <input type="checkbox" id="d4Enabled" checked>
+                  <span class="domain-chip">領域4</span>
+                </label>
+                <div class="stepper disabled" id="d4Stepper" aria-label="領域4の出題数">
+                  <button type="button" data-step="d4" data-dir="-1" aria-label="減らす">−</button>
+                  <span id="d4CountVal">1</span>
+                  <button type="button" data-step="d4" data-dir="1" aria-label="増やす">＋</button>
+                </div>
+              </div>
+              <label class="domain-title" for="d4Enabled">応用問題（紙折り・時計）</label>
+              <p class="domain-desc">折り返しの重なりや時計の針がつくる角を正確な幾何計算で描画します。</p>
+            </div>
+            <div class="sub-group">
+              <label class="sub-chip"><input type="checkbox" id="d4FoldStrip" checked>紙折り（帯・長方形）</label>
+              <label class="sub-chip"><input type="checkbox" id="d4Fold90" checked>紙折り（直角の角）</label>
+              <label class="sub-chip"><input type="checkbox" id="d4ClockHour" checked>時計（〇時ちょうど）</label>
+              <label class="sub-chip"><input type="checkbox" id="d4ClockHalf" checked>時計（〇時半）</label>
+            </div>
+            <div class="domain-footer">
+              <label class="inline-check">
+                <input type="checkbox" id="d4ClockLarge" checked>
+                時計の「大きいほうの角」も出題
+              </label>
+              <span class="domain-mini-preview">逆算問題あり</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 右1カラム：基本設定と生成CTA -->
+      <aside class="options-panel" aria-label="プリント設定">
+        <div class="options-top">
+          <div class="opt-section-title">
+            <span class="panel-heading-num">2</span>
+            <span>プリント基本設定</span>
+          </div>
+
+          <div class="field">
+            <label for="sheetTitle">プリントタイトル</label>
+            <input type="text" id="sheetTitle" class="text-input" value="角の大きさ れんしゅうプリント" maxlength="32">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="sheetCount">作成枚数（1〜20枚）</label>
+              <input type="number" id="sheetCount" class="num-input" min="1" max="20" value="3">
+              <div class="quick-nums">
+                <button type="button" class="quick-num" data-sheets="1">1</button>
+                <button type="button" class="quick-num" data-sheets="3">3</button>
+                <button type="button" class="quick-num" data-sheets="5">5</button>
+                <button type="button" class="quick-num" data-sheets="10">10</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>1枚あたりの問題数</label>
+              <div class="segmented ppp-group" role="group" aria-label="1枚あたりの問題数">
+                <button type="button" data-ppp="4">4問</button>
+                <button type="button" data-ppp="6" class="active">6問</button>
+                <button type="button" data-ppp="8">8問</button>
+              </div>
+              <span class="field-note">※分度器測定は4問・6問が特に測りやすいです</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>ヘッダー・補助の表示</label>
+            <div class="check-grid">
+              <label class="opt-check"><input type="checkbox" id="optName" checked>名前欄</label>
+              <label class="opt-check"><input type="checkbox" id="optDate" checked>日付欄</label>
+              <label class="opt-check"><input type="checkbox" id="optScore" checked>得点欄</label>
+              <label class="opt-check"><input type="checkbox" id="optSheetNo" checked>プリント番号</label>
+              <label class="opt-check span-2"><input type="checkbox" id="optDomainTag" checked>単元タグ表示</label>
+              <label class="opt-check full"><input type="checkbox" id="optAppendAnswers" checked>末尾に解答ページ（式・解説つき）を自動生成</label>
+            </div>
+          </div>
+
+          <div class="print-tip">
+            <strong>実寸印刷のコツ：</strong>分度器を当てて測る問題は、印刷画面で倍率を<strong>「100%（実際のサイズ）」</strong>にしてA4縦で出力してください。
+          </div>
+        </div>
+
+        <div class="options-cta">
+          <div class="summary-strip">
+            <span id="summaryDetail">問題3枚 ＋ 解答3枚</span>
+            <strong id="summaryPages">全 6 ページ</strong>
+          </div>
+          <button type="button" class="btn-generate" id="generateBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1z"/></svg>
+            プリントを作成する →
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- =================================================================
+       画面2：プレビュー画面（固定操作バー＋実寸A4用紙表示）
+       ================================================================= -->
+  <div id="previewScreen" class="hidden">
+    <div class="preview-toolbar">
+      <div class="toolbar-group">
+        <button type="button" class="tool-btn" id="backToSettingsBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          設定に戻る
+        </button>
+        <button type="button" class="tool-btn" id="regenerateBtn" title="同じ設定で数値や問題パターンを新しく作り直します">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          作り直す
+        </button>
+        <span class="toolbar-info" id="previewMetaInfo">全 3枚（6問/枚）</span>
+      </div>
+
+      <div class="toolbar-group">
+        <button type="button" class="tool-btn" id="toggleAnswersBtn" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="toggleAnswersLabel">解答を表示</span>
+        </button>
+        <button type="button" class="tool-btn" id="toggleAnswerSheetsBtn" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>
+          <span id="toggleAnswerSheetsLabel">末尾解答：表示中</span>
+        </button>
+        <button type="button" class="tool-btn primary" id="printBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          印刷する（A4）
+        </button>
+      </div>
+    </div>
+
+    <div class="sheets-stage" id="sheetsStage">
+      <div class="preview-note">
+        <span><strong>印刷のヒント：</strong>用紙サイズは「A4」、倍率は「<strong>100%（実際のサイズ）</strong>」・「余白なし（または最小）」を選ぶと分度器で正確に測れます。</span>
+        <span id="previewPageBadge" style="font-weight:800; color:var(--primary); white-space:nowrap;">6ページ出力</span>
+      </div>
+      <div id="sheetsContainer" style="display:flex; flex-direction:column; gap:20px; align-items:center;"></div>
+    </div>
+  </div>
+
+  <!-- 非ブロッキング通知 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =================================================================
+         1. 定数・アプリ状態管理
+         ================================================================= */
+      const state = {
+        screen: "settings",     // "settings" | "preview"
+        distMode: "even",       // "even" | "custom"
+        ppp: 6,                 // 1枚あたりの問題数 (4 | 6 | 8)
+        counts: { d1: 2, d2: 2, d3: 1, d4: 1 },
+        showInlineAnswers: false,
+        showAnswerSheets: true,
+        generated: null         // { config, sheets: Array<Array<Problem>> }
+      };
+
+      const DOMAIN_ORDER = ["d1", "d2", "d3", "d4"];
+      const DOMAIN_LABELS = {
+        d1: "分度器",
+        d2: "180°・360°",
+        d3: "三角定規",
+        d4: "応用"
+      };
+
+      /* =================================================================
+         2. 汎用ユーティリティ & 数学・SVG描画ヘルパー
+            すべて「1 SVG単位 = 1 physical mm」で計算して角度を完全一致させる
+         ================================================================= */
+      const DEG2RAD = Math.PI / 180;
+      const $ = (id) => document.getElementById(id);
+      let svgUid = 0; // SVGマスクID衝突防止用連番
+
+      /** 整数乱数 [min, max] */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      /** 配列からランダムに1件取得 */
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      /** Fisher-Yates シャッフル */
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      /** 角度を [0, 360) に正規化 */
+      function normDeg(deg) {
+        return ((deg % 360) + 360) % 360;
+      }
+
+      /** 小数を小数第2位までに丸める */
+      function f2(n) {
+        return Number(n.toFixed(2));
+      }
+
+      /**
+       * 数学座標系（0°=右、90°=上、反時計回り正）から SVG 座標系（Y軸下向き）へ変換
+       */
+      function polar(cx, cy, r, deg) {
+        const rad = deg * DEG2RAD;
+        return { x: cx + r * Math.cos(rad), y: cy - r * Math.sin(rad) };
+      }
+
+      /**
+       * 反時計回りの円弧パス d 属性を生成（startDeg から sweepDeg 分だけ CCW 回転）
+       * ※SVGはY下向きなので反時計回り = sweep-flag: 0
+       */
+      function arcPath(cx, cy, r, startDeg, sweepDeg) {
+        const s = Math.max(0.1, Math.min(359.8, sweepDeg));
+        const p1 = polar(cx, cy, r, startDeg);
+        const p2 = polar(cx, cy, r, startDeg + s);
+        const largeArc = s > 180 ? 1 : 0;
+        return `M ${f2(p1.x)} ${f2(p1.y)} A ${f2(r)} ${f2(r)} 0 ${largeArc} 0 ${f2(p2.x)} ${f2(p2.y)}`;
+      }
+
+      /** 扇形塗りパスを生成 */
+      function sectorPath(cx, cy, r, startDeg, sweepDeg) {
+        const s = Math.max(0.1, Math.min(359.8, sweepDeg));
+        const p1 = polar(cx, cy, r, startDeg);
+        const p2 = polar(cx, cy, r, startDeg + s);
+        const largeArc = s > 180 ? 1 : 0;
+        return `M ${f2(cx)} ${f2(cy)} L ${f2(p1.x)} ${f2(p1.y)} A ${f2(r)} ${f2(r)} 0 ${largeArc} 0 ${f2(p2.x)} ${f2(p2.y)} Z`;
+      }
+
+      /** 直角記号（正方形 L 字マーク）の SVG polyline 要素 */
+      function rightAngleMark(cx, cy, dirDeg, size = 2.6, stroke = "#1e293b", strokeWidth = 0.35, extraClass = "") {
+        const p1 = polar(cx, cy, size, dirDeg);
+        const p3 = polar(cx, cy, size, dirDeg + 90);
+        const p2 = {
+          x: p1.x + (p3.x - cx),
+          y: p1.y + (p3.y - cy)
+        };
+        const cls = extraClass ? ` class="${extraClass}"` : "";
+        return `<polyline${cls} points="${f2(p1.x)},${f2(p1.y)} ${f2(p2.x)},${f2(p2.y)} ${f2(p3.x)},${f2(p3.y)}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linejoin="miter"/>`;
+      }
+
+      /** 白フチ付きの読みやすい SVG テキスト */
+      function svgLabel(x, y, text, opts = {}) {
+        const size = opts.size ?? 3.6;
+        const fill = opts.fill ?? "#0f172a";
+        const weight = opts.weight ?? 800;
+        const halo = opts.halo ?? 1.2;
+        const cls = opts.cls ? ` class="${opts.cls}"` : "";
+        const anchor = opts.anchor ?? "middle";
+        return `<text${cls} x="${f2(x)}" y="${f2(y)}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" dominant-baseline="central" style="paint-order:stroke fill; stroke:#ffffff; stroke-width:${halo}; stroke-linejoin:round;">${text}</text>`;
+      }
+
+      /** 点群を SVG W×H の内側へ等倍フィット（または最大倍率制限）させる変換器を計算 */
+      function fitPoints(points, W, H, pad = 3.5, maxScale = Infinity) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of points) {
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
+        const bw = Math.max(0.001, maxX - minX);
+        const bh = Math.max(0.001, maxY - minY);
+        const availW = W - pad * 2;
+        const availH = H - pad * 2;
+        const scale = Math.min(availW / bw, availH / bh, maxScale);
+        const ox = W / 2 - ((minX + maxX) / 2) * scale;
+        const oy = H / 2 - ((minY + maxY) / 2) * scale;
+        return {
+          scale,
+          tx: (p) => ({ x: p.x * scale + ox, y: p.y * scale + oy })
+        };
+      }
+
+      /** 円弧上の極値点（0/90/180/270度を含む）を配列へ追加 */
+      function collectArcBounds(arr, cx, cy, r, startDeg, sweepDeg) {
+        arr.push(polar(cx, cy, r, startDeg));
+        arr.push(polar(cx, cy, r, startDeg + sweepDeg));
+        for (const card of [0, 90, 180, 270]) {
+          const offset = normDeg(card - startDeg);
+          if (offset > 0 && offset < sweepDeg) {
+            arr.push(polar(cx, cy, r, card));
+          }
+        }
+      }
+
+      /** 1枚あたりの問題数に応じた SVG の実寸(mm)サイズを返す */
+      function getSvgSize(ppp) {
+        if (ppp === 4) return { W: 84, H: 74 };
+        if (ppp === 6) return { W: 84, H: 52 };
+        return { W: 84, H: 38.5 };
+      }
+
+      /** トースト通知表示（alert不使用） */
+      function showToast(msg, type = "info") {
+        const container = $("toastContainer");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.25s ease";
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      /** 角度をステップで丸める */
+      function randomAngle(min, max, step) {
+        const lo = Math.ceil(min / step);
+        const hi = Math.floor(max / step);
+        return randInt(lo, hi) * step;
+      }
+
+      /* =================================================================
+         3. 領域1：分度器を使った測定と作図（実寸SVG）
+         ================================================================= */
+      function makeD1Problem(cfg, ppp) {
+        const types = [];
+        if (cfg.d1AcuteObtuse) types.push("measure");
+        if (cfg.d1Reflex) types.push("reflex");
+        if (cfg.d1Draw) types.push("draw");
+        if (types.length === 0) types.push("measure");
+
+        const type = pick(types);
+        const openLeft = cfg.d1FlipRandom ? Math.random() < 0.5 : false;
+        const { W, H } = getSvgSize(ppp);
+        const pad = 4.2;
+
+        // 角度の決定（すべて1°単位で出題）
+        let angle;
+        if (type === "measure") {
+          const acute = Math.random() < 0.5;
+          angle = acute ? randInt(18, 82) : randInt(98, 166);
+        } else if (type === "reflex") {
+          angle = randInt(192, 338);
+        } else {
+          // 作図は鋭角・鈍角が中心（たまに180°より大きい角も出題）
+          const r = Math.random();
+          if (r < 0.45) angle = randInt(20, 82);
+          else if (r < 0.85) angle = randInt(98, 164);
+          else angle = randInt(195, 330);
+        }
+
+        // 基線方向と回転角（0°から反時計回り、または180°起点）
+        let baseDeg, rayDeg, arcStart, arcSweep;
+        if (angle < 180) {
+          if (!openLeft) {
+            baseDeg = 0;
+            rayDeg = angle;
+            arcStart = 0;
+            arcSweep = angle;
+          } else {
+            baseDeg = 180;
+            rayDeg = 180 - angle;
+            arcStart = 180 - angle;
+            arcSweep = angle;
+          }
+        } else {
+          // 180°より大きい角
+          if (!openLeft) {
+            baseDeg = 0;
+            rayDeg = angle;
+            arcStart = 0;
+            arcSweep = angle;
+          } else {
+            baseDeg = 180;
+            rayDeg = normDeg(180 + angle);
+            arcStart = 180;
+            arcSweep = angle;
+          }
+        }
+
+        // 実寸分度器（半径45mm前後）が当てやすい最大辺長を自動探索
+        const arcR = angle > 180 ? (ppp === 8 ? 6.2 : 8.2) : (ppp === 8 ? 7.5 : 10.5);
+        const labelR = arcR + (ppp === 8 ? 4.2 : 5.2) + (angle < 30 ? 3.2 : 0);
+        const maxRay = 44; // 一般的な9cm分度器の半径45mmに近い長さ
+        const minRay = 14;
+        let chosenR = minRay;
+        let chosenVertex = { x: W / 2, y: H / 2 };
+
+        for (let r = maxRay; r >= minRay; r -= 0.5) {
+          const pts = [
+            { x: 0, y: 0 },
+            polar(0, 0, r, baseDeg),
+            polar(0, 0, r, rayDeg)
+          ];
+          collectArcBounds(pts, 0, 0, labelR + 1.5, arcStart, arcSweep);
+
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (const p of pts) {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+          }
+          if ((maxX - minX) <= W - pad * 2 && (maxY - minY) <= H - pad * 2) {
+            chosenR = r;
+            chosenVertex = {
+              x: W / 2 - (minX + maxX) / 2,
+              y: H / 2 - (minY + maxY) / 2
+            };
+            break;
+          }
+        }
+
+        const vx = chosenVertex.x;
+        const vy = chosenVertex.y;
+        const pBase = polar(vx, vy, chosenR, baseDeg);
+        const pRay = polar(vx, vy, chosenR, rayDeg);
+        const midDeg = arcStart + arcSweep / 2;
+        const pLabel = polar(vx, vy, labelR, midDeg);
+
+        // SVG描画（1単位 = 1mm）
+        const isDraw = type === "draw";
+        const svgParts = [
+          `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`
+        ];
+
+        // 基線（常に表示）
+        svgParts.push(`<line x1="${f2(vx)}" y1="${f2(vy)}" x2="${f2(pBase.x)}" y2="${f2(pBase.y)}" stroke="#0f172a" stroke-width="0.48" stroke-linecap="round"/>`);
+
+        if (!isDraw) {
+          // 測定問題：もう1辺と角度弧、「あ」を表示
+          svgParts.push(`<line x1="${f2(vx)}" y1="${f2(vy)}" x2="${f2(pRay.x)}" y2="${f2(pRay.y)}" stroke="#0f172a" stroke-width="0.48" stroke-linecap="round"/>`);
+          svgParts.push(`<path d="${arcPath(vx, vy, arcR, arcStart, arcSweep)}" fill="none" stroke="#1e40af" stroke-width="0.42"/>`);
+          svgParts.push(svgLabel(pLabel.x, pLabel.y, "あ", { size: ppp === 8 ? 3.4 : 3.8, fill: "#1e40af" }));
+          // 解答表示用の赤色強調（表示時のみ）
+          svgParts.push(`<path class="svg-ans-only" d="${arcPath(vx, vy, arcR, arcStart, arcSweep)}" fill="none" stroke="#dc2626" stroke-width="0.65"/>`);
+          svgParts.push(svgLabel(pLabel.x, pLabel.y, `${angle}°`, { size: ppp === 8 ? 3.4 : 3.9, fill: "#dc2626", cls: "svg-ans-only" }));
+        } else {
+          // 作図問題：問題時は基線と頂点のみ。解答表示時に赤い完成線＋弧＋角度を表示
+          svgParts.push(`<g class="svg-ans-only">`);
+          svgParts.push(`<line x1="${f2(vx)}" y1="${f2(vy)}" x2="${f2(pRay.x)}" y2="${f2(pRay.y)}" stroke="#dc2626" stroke-width="0.55" stroke-linecap="round"/>`);
+          svgParts.push(`<path d="${arcPath(vx, vy, arcR, arcStart, arcSweep)}" fill="none" stroke="#dc2626" stroke-width="0.48"/>`);
+          svgParts.push(svgLabel(pLabel.x, pLabel.y, `${angle}°`, { size: ppp === 8 ? 3.4 : 3.8, fill: "#dc2626" }));
+          svgParts.push(`</g>`);
+        }
+
+        // 頂点の丸印（分度器の中心を合わせる目印）
+        svgParts.push(`<circle cx="${f2(vx)}" cy="${f2(vy)}" r="1.05" fill="#0f172a"/>`);
+        if (isDraw) {
+          svgParts.push(`<circle cx="${f2(vx)}" cy="${f2(vy)}" r="1.85" fill="none" stroke="#64748b" stroke-width="0.28" stroke-dasharray="0.6 0.6"/>`);
+        }
+
+        svgParts.push(`</svg>`);
+
+        let prompt, explain;
+        if (type === "measure") {
+          prompt = "分度器を使って、角「あ」の大きさを測りましょう。";
+          explain = angle < 90
+            ? `鋭角（90°より小さい角）。0°の目盛りから読むと ${angle}°`
+            : `鈍角（90°より大きい角）。0°の目盛りを確かめて ${angle}°`;
+        } else if (type === "reflex") {
+          prompt = "分度器を使って、180°より大きい角「あ」を測りましょう。";
+          explain = `反対側の角は ${360 - angle}° → 360° − ${360 - angle}° = ${angle}°（または 180° + ${angle - 180}°）`;
+        } else {
+          const dirText = openLeft ? "左向き" : "右向き";
+          prompt = angle > 180
+            ? `下の直線（${dirText}）をもとにして、${angle}°の角をかきましょう。`
+            : `下の直線をもとにして、${angle}°の角をかきましょう。`;
+          explain = angle > 180
+            ? `反対側に 360° − ${angle}° = ${360 - angle}° の角をとって線を結びます`
+            : `赤い線のように、頂点から ${angle}° の目盛りに印をつけて定規で結びます`;
+        }
+
+        return {
+          domain: "d1",
+          sig: `d1-${type}-${angle}-${openLeft ? "L" : "R"}`,
+          tag: type === "draw" ? "作図" : (type === "reflex" ? "180°超" : "測定"),
+          prompt,
+          svg: svgParts.join(""),
+          answer: `${angle}°`,
+          isDraw,
+          toleranceNote: "誤差±1°まで許容",
+          hint: isDraw ? "（図にかきこみましょう）" : "",
+          explain
+        };
+      }
+
+      /* =================================================================
+         4. 領域2：一直線（180°）・1回転（360°）・2直線の交わり
+         ================================================================= */
+      function makeD2Problem(cfg, ppp) {
+        const types = [];
+        if (cfg.d2Line180) types.push("line180");
+        if (cfg.d2Point360) types.push("point360");
+        if (cfg.d2Cross) types.push("cross");
+        if (types.length === 0) types.push("line180");
+
+        const type = pick(types);
+        const { W, H } = getSvgSize(ppp);
+        const fontSz = ppp === 8 ? 3.4 : 3.9;
+
+        if (type === "line180") {
+          const threeSplit = Math.random() < 0.55;
+          let angles = [];
+          if (!threeSplit) {
+            const a = randInt(22, 158);
+            angles = [a, 180 - a];
+          } else {
+            const useRight = cfg.d2UseRightMark && Math.random() < 0.42;
+            if (useRight) {
+              const a = randInt(22, 68);
+              angles = [90, a, 90 - a];
+              angles = shuffle(angles);
+            } else {
+              const a = randInt(25, 85);
+              const b = randInt(25, 180 - a - 25);
+              angles = [a, b, 180 - a - b];
+            }
+          }
+
+          // 「あ」の位置を決定（直角記号を使う場合も、あ＝直角ではない方を選ぶと自然）
+          const askIdx = (() => {
+            const non90 = angles.map((v, i) => v !== 90 ? i : -1).filter(i => i >= 0);
+            return (cfg.d2UseRightMark && non90.length > 0) ? pick(non90) : randInt(0, angles.length - 1);
+          })();
+          const ans = angles[askIdx];
+
+          // 描画（一直線を水平に配置）
+          const cx = W / 2;
+          const cy = H - (ppp === 8 ? 6.5 : 10);
+          const rayLen = Math.min(W * 0.42, cy - 5.5);
+
+          const svgParts = [
+            `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`,
+            `<line x1="${f2(cx - rayLen)}" y1="${f2(cy)}" x2="${f2(cx + rayLen)}" y2="${f2(cy)}" stroke="#0f172a" stroke-width="0.52" stroke-linecap="round"/>`
+          ];
+
+          let curDeg = 0;
+          angles.forEach((deg, idx) => {
+            const start = curDeg;
+            const end = curDeg + deg;
+            if (idx < angles.length - 1) {
+              const pEnd = polar(cx, cy, rayLen * 0.92, end);
+              svgParts.push(`<line x1="${f2(cx)}" y1="${f2(cy)}" x2="${f2(pEnd.x)}" y2="${f2(pEnd.y)}" stroke="#0f172a" stroke-width="0.48" stroke-linecap="round"/>`);
+            }
+            const mid = start + deg / 2;
+            const baseArcR = ppp === 8 ? 8.2 : 11.2;
+            const arcR = baseArcR + (idx % 2 === 1 ? 1.8 : 0);
+            const isAsk = idx === askIdx;
+            const isRightMark = (!isAsk && deg === 90 && cfg.d2UseRightMark);
+
+            if (isRightMark) {
+              svgParts.push(rightAngleMark(cx, cy, start, ppp === 8 ? 3.2 : 4.2, "#0f172a", 0.42));
+            } else {
+              const color = isAsk ? "#1e40af" : "#334155";
+              svgParts.push(`<path d="${arcPath(cx, cy, arcR, start, deg)}" fill="none" stroke="${color}" stroke-width="${isAsk ? 0.5 : 0.36}"/>`);
+              const labelDist = deg < 40 ? arcR + 7.2 : arcR + 4.8;
+              const lp = polar(cx, cy, Math.min(labelDist, rayLen * 0.85), mid);
+              if (isAsk) {
+                svgParts.push(svgLabel(lp.x, lp.y, "あ", { size: fontSz + 0.3, fill: "#1e40af" }));
+                svgParts.push(`<path class="svg-ans-only" d="${arcPath(cx, cy, arcR, start, deg)}" fill="none" stroke="#dc2626" stroke-width="0.62"/>`);
+                svgParts.push(svgLabel(lp.x, lp.y, `${ans}°`, { size: fontSz + 0.3, fill: "#dc2626", cls: "svg-ans-only" }));
+              } else {
+                svgParts.push(svgLabel(lp.x, lp.y, `${deg}°`, { size: fontSz, fill: "#0f172a" }));
+              }
+            }
+            curDeg = end;
+          });
+
+          svgParts.push(`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="0.95" fill="#0f172a"/>`);
+          svgParts.push(`</svg>`);
+
+          const knownList = angles.filter((_, i) => i !== askIdx);
+          const explain = knownList.length === 1
+            ? `式：180° − ${knownList[0]}° = ${ans}°`
+            : `式：180° − (${knownList.join("° + ")}°) = ${ans}°`;
+
+          return {
+            domain: "d2",
+            sig: `d2-180-${angles.join(",")}-ask${askIdx}`,
+            tag: "一直線180°",
+            prompt: "計算して、角「あ」の大きさを求めましょう。",
+            svg: svgParts.join(""),
+            answer: `${ans}°`,
+            isDraw: false,
+            hint: "",
+            explain
+          };
+        }
+
+        if (type === "point360") {
+          const fourSplit = Math.random() < 0.45;
+          let angles = [];
+          if (!fourSplit) {
+            const a = randInt(55, 155);
+            const b = randInt(55, Math.min(165, 360 - a - 55));
+            angles = [a, b, 360 - a - b];
+          } else {
+            const useRight = cfg.d2UseRightMark && Math.random() < 0.6;
+            if (useRight) {
+              const a = randInt(48, 112);
+              const b = randInt(48, 270 - a - 48);
+              angles = shuffle([90, a, b, 270 - a - b]);
+            } else {
+              const a = randInt(50, 115);
+              const b = randInt(50, 115);
+              const c = randInt(50, Math.min(125, 360 - a - b - 50));
+              angles = [a, b, c, 360 - a - b - c];
+            }
+          }
+
+          const non90 = angles.map((v, i) => v !== 90 ? i : -1).filter(i => i >= 0);
+          const askIdx = (cfg.d2UseRightMark && non90.length > 0) ? pick(non90) : randInt(0, angles.length - 1);
+          const ans = angles[askIdx];
+
+          const cx = W / 2;
+          const cy = H / 2;
+          const rayLen = Math.min(W * 0.4, H * 0.45);
+          const baseOffset = randInt(0, 20) * 5; // 見た目に変化をつける
+
+          const svgParts = [
+            `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`
+          ];
+
+          let curDeg = baseOffset;
+          angles.forEach((deg, idx) => {
+            const start = curDeg;
+            const pRay = polar(cx, cy, rayLen, start);
+            svgParts.push(`<line x1="${f2(cx)}" y1="${f2(cy)}" x2="${f2(pRay.x)}" y2="${f2(pRay.y)}" stroke="#0f172a" stroke-width="0.48" stroke-linecap="round"/>`);
+
+            const mid = start + deg / 2;
+            const baseArcR = ppp === 8 ? 5.6 : 7.8;
+            const arcR = baseArcR + (idx % 2 === 1 ? 1.4 : 0);
+            const isAsk = idx === askIdx;
+            const isRightMark = (!isAsk && deg === 90 && cfg.d2UseRightMark);
+
+            if (isRightMark) {
+              svgParts.push(rightAngleMark(cx, cy, start, ppp === 8 ? 2.8 : 3.6, "#0f172a", 0.4));
+            } else {
+              svgParts.push(`<path d="${arcPath(cx, cy, arcR, start, deg)}" fill="none" stroke="${isAsk ? "#1e40af" : "#334155"}" stroke-width="${isAsk ? 0.5 : 0.34}"/>`);
+              const labelDist = Math.min(rayLen * 0.72, arcR + (deg < 55 ? 5.8 : 4.2));
+              const lp = polar(cx, cy, labelDist, mid);
+              if (isAsk) {
+                svgParts.push(svgLabel(lp.x, lp.y, "あ", { size: fontSz + 0.2, fill: "#1e40af" }));
+                svgParts.push(`<path class="svg-ans-only" d="${arcPath(cx, cy, arcR, start, deg)}" fill="none" stroke="#dc2626" stroke-width="0.62"/>`);
+                svgParts.push(svgLabel(lp.x, lp.y, `${ans}°`, { size: fontSz + 0.2, fill: "#dc2626", cls: "svg-ans-only" }));
+              } else {
+                svgParts.push(svgLabel(lp.x, lp.y, `${deg}°`, { size: fontSz - 0.1, fill: "#0f172a" }));
+              }
+            }
+            curDeg += deg;
+          });
+
+          svgParts.push(`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="0.95" fill="#0f172a"/>`);
+          svgParts.push(`</svg>`);
+
+          const knownList = angles.filter((_, i) => i !== askIdx);
+          return {
+            domain: "d2",
+            sig: `d2-360-${angles.join(",")}-ask${askIdx}`,
+            tag: "1回転360°",
+            prompt: "計算して、角「あ」の大きさを求めましょう。",
+            svg: svgParts.join(""),
+            answer: `${ans}°`,
+            isDraw: false,
+            hint: "",
+            explain: `式：360° − (${knownList.join("° + ")}°) = ${ans}°`
+          };
+        }
+
+        // 2直線の交わり（対頂角・となり合う角）
+        const line1 = randInt(-10, 10); // ほぼ水平な基準線
+        const acute = randInt(32, 78);
+        const obtuse = 180 - acute;
+        const flipSlope = Math.random() < 0.5;
+        const line2 = line1 + (flipSlope ? obtuse : acute);
+
+        // 4つの角の区間 [start, sweep]
+        const sectors = [
+          { start: line1, sweep: flipSlope ? obtuse : acute },
+          { start: line2, sweep: flipSlope ? acute : obtuse },
+          { start: line1 + 180, sweep: flipSlope ? obtuse : acute },
+          { start: line2 + 180, sweep: flipSlope ? acute : obtuse }
+        ];
+
+        const knownIdx = randInt(0, 3);
+        const askOpposite = Math.random() < 0.45; // 対頂角か、となり合う角か
+        const askIdx = askOpposite ? (knownIdx + 2) % 4 : (knownIdx + pick([1, 3])) % 4;
+
+        const knownVal = sectors[knownIdx].sweep;
+        const ans = sectors[askIdx].sweep;
+
+        const cx = W / 2;
+        const cy = H / 2;
+        const len = Math.min(W * 0.42, H * 0.46) * 1.15;
+
+        const l1a = polar(cx, cy, len, line1);
+        const l1b = polar(cx, cy, len, line1 + 180);
+        const l2a = polar(cx, cy, len * 0.9, line2);
+        const l2b = polar(cx, cy, len * 0.9, line2 + 180);
+
+        const svgParts = [
+          `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`,
+          `<line x1="${f2(l1a.x)}" y1="${f2(l1a.y)}" x2="${f2(l1b.x)}" y2="${f2(l1b.y)}" stroke="#0f172a" stroke-width="0.5" stroke-linecap="round"/>`,
+          `<line x1="${f2(l2a.x)}" y1="${f2(l2a.y)}" x2="${f2(l2b.x)}" y2="${f2(l2b.y)}" stroke="#0f172a" stroke-width="0.5" stroke-linecap="round"/>`
+        ];
+
+        // 既知角
+        const ks = sectors[knownIdx];
+        const kArcR = ppp === 8 ? 6.5 : 9.2;
+        const kLbl = polar(cx, cy, ks.sweep < 55 ? kArcR + 6.5 : kArcR + 4.8, ks.start + ks.sweep / 2);
+        svgParts.push(`<path d="${arcPath(cx, cy, kArcR, ks.start, ks.sweep)}" fill="none" stroke="#334155" stroke-width="0.38"/>`);
+        svgParts.push(svgLabel(kLbl.x, kLbl.y, `${knownVal}°`, { size: fontSz, fill: "#0f172a" }));
+
+        // 求める角「あ」
+        const as = sectors[askIdx];
+        const aArcR = ppp === 8 ? 7.2 : 10.2;
+        const aLbl = polar(cx, cy, as.sweep < 55 ? aArcR + 6.5 : aArcR + 4.8, as.start + as.sweep / 2);
+        svgParts.push(`<path d="${arcPath(cx, cy, aArcR, as.start, as.sweep)}" fill="none" stroke="#1e40af" stroke-width="0.52"/>`);
+        svgParts.push(svgLabel(aLbl.x, aLbl.y, "あ", { size: fontSz + 0.3, fill: "#1e40af" }));
+
+        // 解答赤字
+        svgParts.push(`<path class="svg-ans-only" d="${arcPath(cx, cy, aArcR, as.start, as.sweep)}" fill="none" stroke="#dc2626" stroke-width="0.64"/>`);
+        svgParts.push(svgLabel(aLbl.x, aLbl.y, `${ans}°`, { size: fontSz + 0.3, fill: "#dc2626", cls: "svg-ans-only" }));
+
+        svgParts.push(`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="0.95" fill="#0f172a"/>`);
+        svgParts.push(`</svg>`);
+
+        return {
+          domain: "d2",
+          sig: `d2-cross-${knownVal}-${askOpposite ? "opp" : "adj"}-${knownIdx}`,
+          tag: askOpposite ? "対頂角" : "2直線の交わり",
+          prompt: "2つの直線が交わっています。角「あ」の大きさは何度ですか。",
+          svg: svgParts.join(""),
+          answer: `${ans}°`,
+          isDraw: false,
+          hint: "",
+          explain: askOpposite
+            ? `向かい合う角（対頂角）は等しいので、${ans}°`
+            : `一直線は180°なので、180° − ${knownVal}° = ${ans}°`
+        };
+      }
+
+      /* =================================================================
+         5. 領域3：三角定規を組み合わせた問題
+            Square A: 90°・45°・45°（直角二等辺三角形）
+            Square B: 90°・60°・30°（直角三角形）
+         ================================================================= */
+
+      /**
+       * 三角定規の3頂点と内接円基準のくり抜き穴・直角記号を計算（数学Y上向き座標で構築）
+       * kind: "A"(45-45-90) | "B"(30-60-90)
+       * cornerDeg: 原点に置く角（A: 45 | 90, B: 30 | 60 | 90）
+       * rayDeg: 基準となる1辺の方向角
+       * side: +1 (rayDegから反時計回り側へ広がる) | -1 (時計回り側へ広がる)
+       */
+      function buildSetSquare(kind, cornerDeg, rayDeg, side, scale = 28) {
+        // 標準的な日本の12cm三角定規セットに近い自然な比率
+        let p0, p1, p2, rightIdx;
+        if (kind === "A") {
+          const L = 1.0 * scale;
+          if (cornerDeg === 90) {
+            p0 = { x: 0, y: 0 };
+            p1 = { x: L, y: 0 };
+            p2 = { x: 0, y: L };
+            rightIdx = 0;
+          } else {
+            // 45°角を原点に（斜辺を+x軸へ置く）
+            const hyp = L * Math.SQRT2;
+            p0 = { x: 0, y: 0 };
+            p1 = { x: hyp, y: 0 };
+            p2 = { x: hyp / 2, y: hyp / 2 };
+            rightIdx = 2;
+          }
+        } else {
+          // B: 30-60-90（短辺S、長辺S√3、斜辺2S）
+          const S = 0.72 * scale;
+          const Lg = S * Math.sqrt(3);
+          const H = 2 * S;
+          if (cornerDeg === 90) {
+            p0 = { x: 0, y: 0 };
+            p1 = { x: S, y: 0 };
+            p2 = { x: 0, y: Lg };
+            rightIdx = 0;
+          } else if (cornerDeg === 60) {
+            // 60°角を原点に（斜辺を+x軸へ置く）
+            p0 = { x: 0, y: 0 };
+            p1 = { x: H, y: 0 };
+            p2 = { x: S / 2, y: Lg / 2 };
+            rightIdx = 2;
+          } else {
+            // 30°角を原点に（斜辺を+x軸へ置く）
+            p0 = { x: 0, y: 0 };
+            p1 = { x: H, y: 0 };
+            p2 = { x: 1.5 * S, y: Lg / 2 };
+            rightIdx = 2;
+          }
+        }
+
+        // 内心（Incenter）を基準に縮小して均等な枠幅のくり抜き穴を計算
+        const raw = [p0, p1, p2];
+        const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+        const sideA = dist(p1, p2);
+        const sideB = dist(p2, p0);
+        const sideC = dist(p0, p1);
+        const perim = sideA + sideB + sideC;
+        const incenter = {
+          x: (sideA * p0.x + sideB * p1.x + sideC * p2.x) / perim,
+          y: (sideA * p0.y + sideB * p1.y + sideC * p2.y) / perim
+        };
+        const holeRatio = kind === "A" ? 0.44 : 0.42;
+        const rawHole = raw.map(p => ({
+          x: incenter.x + (p.x - incenter.x) * holeRatio,
+          y: incenter.y + (p.y - incenter.y) * holeRatio
+        }));
+
+        // 反転（side === -1）→ rayDeg回転 → SVG座標系（Y下向き）へ変換
+        const rad = rayDeg * DEG2RAD;
+        const cosR = Math.cos(rad);
+        const sinR = Math.sin(rad);
+        const transformPt = (p) => {
+          const py = side < 0 ? -p.y : p.y;
+          const rx = p.x * cosR - py * sinR;
+          const ry = p.x * sinR + py * cosR;
+          return { x: rx, y: -ry };
+        };
+
+        const verts = raw.map(transformPt);
+        const hole = rawHole.map(transformPt);
+        const rightVertex = verts[rightIdx];
+        const otherIdxs = [0, 1, 2].filter(i => i !== rightIdx);
+        const unitVec = (from, to) => {
+          const dx = to.x - from.x;
+          const dy = to.y - from.y;
+          const len = Math.hypot(dx, dy) || 1;
+          return { x: dx / len, y: dy / len };
+        };
+
+        return {
+          kind,
+          verts,
+          hole,
+          rightVertex,
+          u1: unitVec(rightVertex, verts[otherIdxs[0]]),
+          u2: unitVec(rightVertex, verts[otherIdxs[1]])
+        };
+      }
+
+      /** 三角定規の輪郭パス（穴あき evenodd）と直角記号の座標を計算 */
+      function getSetSquareGeom(sq, tx, scaleRatio) {
+        const tv = sq.verts.map(tx);
+        const th = sq.hole.map(tx);
+        const outerStr = tv.map(p => `${f2(p.x)} ${f2(p.y)}`).join(" L ");
+        const holeStr = th.map(p => `${f2(p.x)} ${f2(p.y)}`).join(" L ");
+        const pathD = `M ${outerStr} Z M ${holeStr} Z`;
+
+        const rv = tx(sq.rightVertex);
+        const mSz = Math.min(3.1, Math.max(1.9, 2.7 * scaleRatio));
+        const p1 = { x: rv.x + sq.u1.x * mSz, y: rv.y + sq.u1.y * mSz };
+        const p3 = { x: rv.x + sq.u2.x * mSz, y: rv.y + sq.u2.y * mSz };
+        const p2 = { x: p1.x + sq.u2.x * mSz, y: p1.y + sq.u2.y * mSz };
+        const rightPts = `${f2(p1.x)},${f2(p1.y)} ${f2(p2.x)},${f2(p2.y)} ${f2(p3.x)},${f2(p3.y)}`;
+
+        return { pathD, rightPts };
+      }
+
+      /** buildSetSquare の結果を指定座標系変換器 tx で SVG マークアップ化する */
+      function renderSetSquare(sq, tx, scaleRatio, opts = {}) {
+        const isA = sq.kind === "A";
+        const fill = opts.fill ?? (isA ? "#dbeafe" : "#fef3c7");
+        const stroke = opts.stroke ?? (isA ? "#1d4ed8" : "#b45309");
+        const fillOp = opts.opacity ?? 0.88;
+        const dash = opts.dashed ? ` stroke-dasharray="1.3 0.9"` : "";
+        const g = getSetSquareGeom(sq, tx, scaleRatio);
+
+        return `
+          <path d="${g.pathD}" fill="${fill}" fill-opacity="${fillOp}" fill-rule="evenodd" stroke="${stroke}" stroke-width="0.45" stroke-linejoin="round"${dash}/>
+          <polyline points="${g.rightPts}" fill="none" stroke="${stroke}" stroke-width="0.32"/>
+        `;
+      }
+
+      /**
+       * 2枚の三角定規を重ね描き（SVGマスクによる隠線処理）
+       * ・手前の定規（sqSm）：全体が実線
+       * ・後ろの定規（sqBig）：見えている部分（外側・穴の中）は実線、手前に隠れている部分のみ点線
+       */
+      function renderOverlappedSetSquares(sqBig, sqSm, tx, scaleRatio, W, H) {
+        const gBig = getSetSquareGeom(sqBig, tx, scaleRatio);
+        const gSm = getSetSquareGeom(sqSm, tx, scaleRatio);
+
+        const bigIsA = sqBig.kind === "A";
+        const smIsA = sqSm.kind === "A";
+        const bigFill = bigIsA ? "#dbeafe" : "#fef3c7";
+        const bigStroke = bigIsA ? "#1d4ed8" : "#b45309";
+        const smFill = smIsA ? "#dbeafe" : "#fef3c7";
+        const smStroke = smIsA ? "#1d4ed8" : "#b45309";
+
+        const idVis = `sqMaskVis_${++svgUid}`;
+        const idHid = `sqMaskHid_${svgUid}`;
+        const mx = -15, my = -15, mw = W + 30, mh = H + 30;
+
+        return `
+          <defs>
+            <mask id="${idVis}" maskUnits="userSpaceOnUse" x="${mx}" y="${my}" width="${mw}" height="${mh}">
+              <rect x="${mx}" y="${my}" width="${mw}" height="${mh}" fill="#ffffff"/>
+              <path d="${gSm.pathD}" fill="#000000" fill-rule="evenodd"/>
+            </mask>
+            <mask id="${idHid}" maskUnits="userSpaceOnUse" x="${mx}" y="${my}" width="${mw}" height="${mh}">
+              <rect x="${mx}" y="${my}" width="${mw}" height="${mh}" fill="#000000"/>
+              <path d="${gSm.pathD}" fill="#ffffff" fill-rule="evenodd"/>
+            </mask>
+          </defs>
+          <path d="${gBig.pathD}" fill="${bigFill}" fill-opacity="0.78" fill-rule="evenodd" stroke="none"/>
+          <path d="${gSm.pathD}" fill="${smFill}" fill-opacity="0.62" fill-rule="evenodd" stroke="none"/>
+          <g mask="url(#${idVis})">
+            <path d="${gBig.pathD}" fill="none" stroke="${bigStroke}" stroke-width="0.46" stroke-linejoin="round"/>
+            <polyline points="${gBig.rightPts}" fill="none" stroke="${bigStroke}" stroke-width="0.34"/>
+          </g>
+          <g mask="url(#${idHid})">
+            <path d="${gBig.pathD}" fill="none" stroke="${bigStroke}" stroke-width="0.4" stroke-linejoin="round" stroke-dasharray="1.2 0.85" stroke-opacity="0.88"/>
+            <polyline points="${gBig.rightPts}" fill="none" stroke="${bigStroke}" stroke-width="0.32" stroke-dasharray="0.9 0.7" stroke-opacity="0.88"/>
+          </g>
+          <path d="${gSm.pathD}" fill="none" stroke="${smStroke}" stroke-width="0.48" stroke-linejoin="round"/>
+          <polyline points="${gSm.rightPts}" fill="none" stroke="${smStroke}" stroke-width="0.34"/>
+        `;
+      }
+
+      function makeD3Problem(cfg, ppp) {
+        const types = [];
+        if (cfg.d3Add) types.push("add");
+        if (cfg.d3Sub) types.push("sub");
+        if (cfg.d3Line) types.push("line");
+        if (types.length === 0) types.push("add");
+
+        const type = pick(types);
+        const { W, H } = getSvgSize(ppp);
+        const fontSz = ppp === 8 ? 3.3 : 3.9;
+
+        if (type === "add") {
+          const combos = [
+            { a: { k: "A", d: 45 }, b: { k: "B", d: 30 } },
+            { a: { k: "A", d: 45 }, b: { k: "B", d: 60 } },
+            { a: { k: "A", d: 90 }, b: { k: "B", d: 30 } },
+            { a: { k: "B", d: 90 }, b: { k: "A", d: 45 } },
+            { a: { k: "A", d: 90 }, b: { k: "B", d: 60 } }
+          ];
+          const combo = pick(combos);
+          const swap = Math.random() < 0.5;
+          const t1 = swap ? combo.b : combo.a;
+          const t2 = swap ? combo.a : combo.b;
+          const ans = t1.d + t2.d;
+
+          // 合計角が上向きにバランスよく開くよう共有辺を設定
+          const baseStart = randInt(-10, 10);
+          const midDeg = baseStart + t1.d;
+          const sq1 = buildSetSquare(t1.k, t1.d, midDeg, -1, 24);
+          const sq2 = buildSetSquare(t2.k, t2.d, midDeg, 1, 24);
+
+          const allPts = [...sq1.verts, ...sq2.verts];
+          collectArcBounds(allPts, 0, 0, 10.5, baseStart, ans);
+          const { scale, tx } = fitPoints(allPts, W, H, 3.8, 1.35);
+          const v0 = tx({ x: 0, y: 0 });
+          const arcR = Math.min(11, Math.max(6.2, 8.8 * scale));
+          const lbl = polar(v0.x, v0.y, arcR + (ppp === 8 ? 3.8 : 4.5), baseStart + ans / 2);
+
+          const svgParts = [
+            `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`,
+            renderSetSquare(sq1, tx, scale),
+            renderSetSquare(sq2, tx, scale),
+            `<path d="${arcPath(v0.x, v0.y, arcR, baseStart, ans)}" fill="none" stroke="#1e40af" stroke-width="0.52"/>`,
+            svgLabel(lbl.x, lbl.y, "あ", { size: fontSz + 0.2, fill: "#1e40af" }),
+            `<path class="svg-ans-only" d="${arcPath(v0.x, v0.y, arcR, baseStart, ans)}" fill="none" stroke="#dc2626" stroke-width="0.64"/>`,
+            svgLabel(lbl.x, lbl.y, `${ans}°`, { size: fontSz + 0.2, fill: "#dc2626", cls: "svg-ans-only" }),
+            `<circle cx="${f2(v0.x)}" cy="${f2(v0.y)}" r="0.9" fill="#0f172a"/>`,
+            `</svg>`
+          ];
+
+          return {
+            domain: "d3",
+            sig: `d3-add-${t1.d}-${t2.d}`,
+            tag: "定規たし算",
+            prompt: "2つの三角定規を組み合わせました。角「あ」は何度ですか。",
+            svg: svgParts.join(""),
+            answer: `${ans}°`,
+            isDraw: false,
+            hint: "",
+            explain: `式：${t1.d}° + ${t2.d}° = ${ans}°`
+          };
+        }
+
+        if (type === "sub") {
+          const combos = [
+            { big: { k: "B", d: 60 }, sm: { k: "A", d: 45 } },
+            { big: { k: "A", d: 45 }, sm: { k: "B", d: 30 } },
+            { big: { k: "A", d: 90 }, sm: { k: "B", d: 60 } },
+            { big: { k: "B", d: 90 }, sm: { k: "A", d: 45 } },
+            { big: { k: "A", d: 90 }, sm: { k: "B", d: 30 } }
+          ];
+          const combo = pick(combos);
+          const ans = combo.big.d - combo.sm.d;
+          const baseDeg = randInt(0, 12);
+
+          // 同じ頂点と1辺を重ねる（大きい方を下、小さい方を上に半透明配置）
+          const sqBig = buildSetSquare(combo.big.k, combo.big.d, baseDeg, 1, 25);
+          const sqSm = buildSetSquare(combo.sm.k, combo.sm.d, baseDeg, 1, 21.5);
+
+          const allPts = [...sqBig.verts, ...sqSm.verts];
+          collectArcBounds(allPts, 0, 0, 15, baseDeg + combo.sm.d, ans);
+          const { scale, tx } = fitPoints(allPts, W, H, 3.8, 1.35);
+          const v0 = tx({ x: 0, y: 0 });
+          const arcR = Math.min(13.5, Math.max(8.5, 11.5 * scale));
+          const lblDist = ans <= 20 ? arcR + 6.4 : arcR + 4.4;
+          const lbl = polar(v0.x, v0.y, lblDist, baseDeg + combo.sm.d + ans / 2);
+
+          const svgParts = [
+            `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`,
+            renderOverlappedSetSquares(sqBig, sqSm, tx, scale, W, H),
+            `<path d="${arcPath(v0.x, v0.y, arcR, baseDeg + combo.sm.d, ans)}" fill="none" stroke="#1e40af" stroke-width="0.58"/>`,
+            svgLabel(lbl.x, lbl.y, "あ", { size: fontSz + 0.1, fill: "#1e40af" }),
+            `<path class="svg-ans-only" d="${arcPath(v0.x, v0.y, arcR, baseDeg + combo.sm.d, ans)}" fill="none" stroke="#dc2626" stroke-width="0.68"/>`,
+            svgLabel(lbl.x, lbl.y, `${ans}°`, { size: fontSz + 0.1, fill: "#dc2626", cls: "svg-ans-only" }),
+            `<circle cx="${f2(v0.x)}" cy="${f2(v0.y)}" r="0.9" fill="#0f172a"/>`,
+            `</svg>`
+          ];
+
+          return {
+            domain: "d3",
+            sig: `d3-sub-${combo.big.d}-${combo.sm.d}`,
+            tag: "定規ひき算",
+            prompt: "2つの三角定規を重ねました。角「あ」は何度ですか。",
+            svg: svgParts.join(""),
+            answer: `${ans}°`,
+            isDraw: false,
+            hint: "",
+            explain: `式：${combo.big.d}° − ${combo.sm.d}° = ${ans}°`
+          };
+        }
+
+        // 一直線との複合型（単体 or 2枚を一直線上に配置）
+        const twoOnLine = Math.random() < 0.68;
+        if (!twoOnLine) {
+          const single = pick([
+            { k: "A", d: 45 }, { k: "B", d: 30 }, { k: "B", d: 60 }
+          ]);
+          const rightSide = Math.random() < 0.5;
+          const ans = 180 - single.d;
+          const sq = rightSide
+            ? buildSetSquare(single.k, single.d, 0, 1, 24)
+            : buildSetSquare(single.k, single.d, 180, -1, 24);
+          const allPts = [...sq.verts, { x: -30, y: 0 }, { x: 30, y: 0 }];
+          const { scale, tx } = fitPoints(allPts, W, H, 3.8, 1.3);
+          const v0 = tx({ x: 0, y: 0 });
+          const lLeft = tx({ x: -30, y: 0 });
+          const lRight = tx({ x: 30, y: 0 });
+          const arcR = ppp === 8 ? 6.8 : 9.2;
+          const aStart = rightSide ? single.d : 0;
+          const lbl = polar(v0.x, v0.y, arcR + 4.4, aStart + ans / 2);
+
+          return {
+            domain: "d3",
+            sig: `d3-line1-${single.d}-${rightSide ? "R" : "L"}`,
+            tag: "定規×一直線",
+            prompt: "直線の上に三角定規をおきました。角「あ」は何度ですか。",
+            svg: [
+              `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`,
+              `<line x1="${f2(lLeft.x)}" y1="${f2(lLeft.y)}" x2="${f2(lRight.x)}" y2="${f2(lRight.y)}" stroke="#0f172a" stroke-width="0.52" stroke-linecap="round"/>`,
+              renderSetSquare(sq, tx, scale),
+              `<path d="${arcPath(v0.x, v0.y, arcR, aStart, ans)}" fill="none" stroke="#1e40af" stroke-width="0.52"/>`,
+              svgLabel(lbl.x, lbl.y, "あ", { size: fontSz + 0.2, fill: "#1e40af" }),
+              `<path class="svg-ans-only" d="${arcPath(v0.x, v0.y, arcR, aStart, ans)}" fill="none" stroke="#dc2626" stroke-width="0.65"/>`,
+              svgLabel(lbl.x, lbl.y, `${ans}°`, { size: fontSz + 0.2, fill: "#dc2626", cls: "svg-ans-only" }),
+              `<circle cx="${f2(v0.x)}" cy="${f2(v0.y)}" r="0.9" fill="#0f172a"/>`,
+              `</svg>`
+            ].join(""),
+            answer: `${ans}°`,
+            isDraw: false,
+            hint: "",
+            explain: `式：180° − ${single.d}° = ${ans}°`
+          };
+        }
+
+        // 2枚の三角定規を一直線上の左右に置いて、間のすき間「あ」を求める
+        const lineCombos = [
+          { l: { k: "A", d: 45 }, r: { k: "B", d: 60 } },
+          { l: { k: "A", d: 45 }, r: { k: "B", d: 30 } },
+          { l: { k: "A", d: 90 }, r: { k: "B", d: 30 } },
+          { l: { k: "A", d: 90 }, r: { k: "B", d: 60 } },
+          { l: { k: "B", d: 90 }, r: { k: "A", d: 45 } }
+        ];
+        const lc = pick(lineCombos);
+        const swapLR = Math.random() < 0.5;
+        const leftSqDef = swapLR ? lc.r : lc.l;
+        const rightSqDef = swapLR ? lc.l : lc.r;
+        const ans = 180 - leftSqDef.d - rightSqDef.d;
+
+        const sqL = buildSetSquare(leftSqDef.k, leftSqDef.d, 180, -1, 22);
+        const sqR = buildSetSquare(rightSqDef.k, rightSqDef.d, 0, 1, 22);
+        const allPts = [...sqL.verts, ...sqR.verts, { x: -34, y: 0 }, { x: 34, y: 0 }];
+        const { scale, tx } = fitPoints(allPts, W, H, 3.2, 1.25);
+        const v0 = tx({ x: 0, y: 0 });
+        const lLeft = tx({ x: -34, y: 0 });
+        const lRight = tx({ x: 34, y: 0 });
+        const arcR = ppp === 8 ? 6.5 : 8.8;
+        const aStart = rightSqDef.d;
+        const lbl = polar(v0.x, v0.y, ans < 40 ? arcR + 6.5 : arcR + 4.4, aStart + ans / 2);
+
+        return {
+          domain: "d3",
+          sig: `d3-line2-${leftSqDef.d}-${rightSqDef.d}`,
+          tag: "定規×一直線",
+          prompt: "直線の上に2つの三角定規をおきました。間の角「あ」は何度ですか。",
+          svg: [
+            `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`,
+            `<line x1="${f2(lLeft.x)}" y1="${f2(lLeft.y)}" x2="${f2(lRight.x)}" y2="${f2(lRight.y)}" stroke="#0f172a" stroke-width="0.52" stroke-linecap="round"/>`,
+            renderSetSquare(sqL, tx, scale),
+            renderSetSquare(sqR, tx, scale),
+            `<path d="${arcPath(v0.x, v0.y, arcR, aStart, ans)}" fill="none" stroke="#1e40af" stroke-width="0.54"/>`,
+            svgLabel(lbl.x, lbl.y, "あ", { size: fontSz + 0.1, fill: "#1e40af" }),
+            `<path class="svg-ans-only" d="${arcPath(v0.x, v0.y, arcR, aStart, ans)}" fill="none" stroke="#dc2626" stroke-width="0.66"/>`,
+            svgLabel(lbl.x, lbl.y, `${ans}°`, { size: fontSz + 0.1, fill: "#dc2626", cls: "svg-ans-only" }),
+            `<circle cx="${f2(v0.x)}" cy="${f2(v0.y)}" r="0.9" fill="#0f172a"/>`,
+            `</svg>`
+          ].join(""),
+          answer: `${ans}°`,
+          isDraw: false,
+          hint: "",
+          explain: `式：180° − (${leftSqDef.d}° + ${rightSqDef.d}°) = ${ans}°`
+        };
+      }
+
+      /* =================================================================
+         6. 領域4：応用問題（紙折り・時計）
+         ================================================================= */
+
+      /** 点 R を直線 PQ に対して線対称移動（数学座標系） */
+      function reflectPoint(R, P, Q) {
+        const dx = Q.x - P.x, dy = Q.y - P.y;
+        const len2 = dx * dx + dy * dy;
+        const t = ((R.x - P.x) * dx + (R.y - P.y) * dy) / len2;
+        const projX = P.x + t * dx;
+        const projY = P.y + t * dy;
+        return { x: 2 * projX - R.x, y: 2 * projY - R.y };
+      }
+
+      function makeD4Problem(cfg, ppp) {
+        const types = [];
+        if (cfg.d4FoldStrip) types.push("foldStrip");
+        if (cfg.d4Fold90) types.push("fold90");
+        if (cfg.d4ClockHour) types.push("clockHour");
+        if (cfg.d4ClockHalf) types.push("clockHalf");
+        if (types.length === 0) types.push("foldStrip");
+
+        const type = pick(types);
+        const { W, H } = getSvgSize(ppp);
+        const fontSz = ppp === 8 ? 3.2 : 3.7;
+
+        /* --- 紙折り（長方形の帯を斜めに折り返す：1°単位） --- */
+        if (type === "foldStrip") {
+          const theta = randInt(52, 76);
+          const remainder = 180 - 2 * theta; // 28°〜76°
+          const reverse = Math.random() < 0.42; // 逆算：(180 - α) ÷ 2
+          const ans = reverse ? theta : remainder;
+
+          // 数学Y上向き座標で紙を定義
+          const Hs = 14;
+          const L = 58;
+          const px = 34;
+          const dx = Hs / Math.tan(theta * DEG2RAD);
+          const P = { x: px, y: 0 };
+          const Q = { x: px + dx, y: Hs };
+          const A = { x: 0, y: 0 };
+          const B = { x: 0, y: Hs };
+          const C = { x: L, y: 0 };
+          const D = { x: L, y: Hs };
+          const Cr = reflectPoint(C, P, Q);
+          const Dr = reflectPoint(D, P, Q);
+
+          // SVG座標（Y反転）
+          const toSvg = (pt) => ({ x: pt.x, y: -pt.y });
+          const allPts = [A, B, C, D, P, Q, Cr, Dr].map(toSvg);
+          const { scale, tx } = fitPoints(allPts, W, H, 3.6, 1.38);
+
+          const pS = (pt) => tx(toSvg(pt));
+          const polyStr = (arr) => arr.map(pt => { const q = pS(pt); return `${f2(q.x)},${f2(q.y)}`; }).join(" ");
+          const vP = pS(P), vQ = pS(Q);
+          const rArc = Math.min(10.5, Math.max(6.2, 8.2 * scale));
+
+          const svgParts = [
+            `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`,
+            // 折る前の右側（点線）
+            `<polygon points="${polyStr([P, C, D, Q])}" fill="#f1f5f9" stroke="#64748b" stroke-width="0.35" stroke-dasharray="1.3 0.9"/>`,
+            // 動かさない左側
+            `<polygon points="${polyStr([A, P, Q, B])}" fill="#ffffff" stroke="#0f172a" stroke-width="0.48" stroke-linejoin="round"/>`,
+            // 折り返した部分
+            `<polygon points="${polyStr([P, Cr, Dr, Q])}" fill="#ddd6fe" fill-opacity="0.9" stroke="#0f172a" stroke-width="0.48" stroke-linejoin="round"/>`,
+            // 折り目
+            `<line x1="${f2(vP.x)}" y1="${f2(vP.y)}" x2="${f2(vQ.x)}" y2="${f2(vQ.y)}" stroke="#5b21b6" stroke-width="0.48" stroke-dasharray="1.2 0.7"/>`
+          ];
+
+          // 同じ角のマーク（折り重なる2つのθ角）
+          if (!reverse) {
+            // 折り目の右側(0..theta)を既知、残り(2*theta..180)を「あ」
+            const knownLbl = polar(vP.x, vP.y, rArc + 3.9, theta / 2);
+            const askLbl = polar(vP.x, vP.y, rArc + (remainder < 35 ? 6.2 : 4.4), 2 * theta + remainder / 2);
+            svgParts.push(`<path d="${arcPath(vP.x, vP.y, rArc, 0, theta)}" fill="none" stroke="#334155" stroke-width="0.36"/>`);
+            svgParts.push(`<path d="${arcPath(vP.x, vP.y, rArc, theta, theta)}" fill="none" stroke="#7c3aed" stroke-width="0.34" stroke-dasharray="0.9 0.7"/>`);
+            svgParts.push(svgLabel(knownLbl.x, knownLbl.y, `${theta}°`, { size: fontSz, fill: "#0f172a" }));
+            svgParts.push(`<path d="${arcPath(vP.x, vP.y, rArc + 0.8, 2 * theta, remainder)}" fill="none" stroke="#1e40af" stroke-width="0.52"/>`);
+            svgParts.push(svgLabel(askLbl.x, askLbl.y, "あ", { size: fontSz + 0.2, fill: "#1e40af" }));
+            // 解答赤字
+            svgParts.push(`<g class="svg-ans-only">`);
+            svgParts.push(`<path d="${arcPath(vP.x, vP.y, rArc + 0.8, 2 * theta, remainder)}" fill="none" stroke="#dc2626" stroke-width="0.65"/>`);
+            svgParts.push(svgLabel(askLbl.x, askLbl.y, `${ans}°`, { size: fontSz + 0.2, fill: "#dc2626" }));
+            const foldLbl = polar(vP.x, vP.y, rArc + 3.6, theta * 1.5);
+            svgParts.push(svgLabel(foldLbl.x, foldLbl.y, `${theta}°`, { size: fontSz - 0.5, fill: "#dc2626" }));
+            svgParts.push(`</g>`);
+          } else {
+            // 逆算：左側remainderが既知、折り返した角(theta..2*theta)を「あ」
+            const knownLbl = polar(vP.x, vP.y, rArc + (remainder < 35 ? 6.2 : 4.4), 2 * theta + remainder / 2);
+            const askLbl = polar(vP.x, vP.y, rArc + 4.2, theta * 1.5);
+            svgParts.push(`<path d="${arcPath(vP.x, vP.y, rArc, 2 * theta, remainder)}" fill="none" stroke="#334155" stroke-width="0.38"/>`);
+            svgParts.push(svgLabel(knownLbl.x, knownLbl.y, `${remainder}°`, { size: fontSz, fill: "#0f172a" }));
+            svgParts.push(`<path d="${arcPath(vP.x, vP.y, rArc + 0.5, theta, theta)}" fill="none" stroke="#1e40af" stroke-width="0.52"/>`);
+            svgParts.push(`<path d="${arcPath(vP.x, vP.y, rArc + 0.5, 0, theta)}" fill="none" stroke="#7c3aed" stroke-width="0.34" stroke-dasharray="0.9 0.7"/>`);
+            svgParts.push(svgLabel(askLbl.x, askLbl.y, "あ", { size: fontSz + 0.2, fill: "#1e40af" }));
+            // 解答赤字
+            svgParts.push(`<g class="svg-ans-only">`);
+            svgParts.push(`<path d="${arcPath(vP.x, vP.y, rArc + 0.5, theta, theta)}" fill="none" stroke="#dc2626" stroke-width="0.65"/>`);
+            svgParts.push(svgLabel(askLbl.x, askLbl.y, `${ans}°`, { size: fontSz + 0.2, fill: "#dc2626" }));
+            svgParts.push(`</g>`);
+          }
+
+          svgParts.push(`<circle cx="${f2(vP.x)}" cy="${f2(vP.y)}" r="0.85" fill="#0f172a"/>`);
+          svgParts.push(`</svg>`);
+
+          return {
+            domain: "d4",
+            sig: `d4-foldS-${theta}-${reverse ? "rev" : "fwd"}`,
+            tag: "紙折り（帯）",
+            prompt: "長方形の紙を点線に沿って折り返しました。角「あ」は何度ですか。",
+            svg: svgParts.join(""),
+            answer: `${ans}°`,
+            isDraw: false,
+            hint: "",
+            explain: reverse
+              ? `折り返した2つの角は同じ → (180° − ${remainder}°) ÷ 2 = ${ans}°`
+              : `折り返した2つの角は同じ → 180° − (${theta}° × 2) = ${ans}°`
+          };
+        }
+
+        /* --- 紙折り（長方形の90°の角を折り返す：1°単位） --- */
+        if (type === "fold90") {
+          const theta = randInt(18, 37);
+          const rem = 90 - 2 * theta; // 16°〜54°
+          const reverse = Math.random() < 0.4;
+          const ans = reverse ? theta : rem;
+
+          const L = 34, Hr = 33;
+          const O = { x: 0, y: 0 };
+          const C = { x: L, y: 0 };
+          const D = { x: L, y: Hr };
+          const B = { x: 0, y: Hr };
+          const Q = { x: L, y: L * Math.tan(theta * DEG2RAD) };
+          const Cr = reflectPoint(C, O, Q);
+
+          const toSvg = (pt) => ({ x: pt.x, y: -pt.y });
+          const { scale, tx } = fitPoints([O, C, D, B, Q, Cr].map(toSvg), W, H, 3.6, 1.3);
+          const pS = (pt) => tx(toSvg(pt));
+          const polyStr = (arr) => arr.map(pt => { const q = pS(pt); return `${f2(q.x)},${f2(q.y)}`; }).join(" ");
+          const vO = pS(O), vQ = pS(Q), vB = pS(B);
+          const rArc = Math.min(12, Math.max(8, 10.5 * scale));
+
+          const svgParts = [
+            `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`,
+            `<polygon points="${polyStr([O, C, Q])}" fill="#f1f5f9" stroke="#64748b" stroke-width="0.35" stroke-dasharray="1.3 0.9"/>`,
+            `<polygon points="${polyStr([O, Q, D, B])}" fill="#ffffff" stroke="#0f172a" stroke-width="0.48" stroke-linejoin="round"/>`,
+            `<polygon points="${polyStr([O, Cr, Q])}" fill="#ddd6fe" fill-opacity="0.92" stroke="#0f172a" stroke-width="0.48" stroke-linejoin="round"/>`,
+            `<line x1="${f2(vO.x)}" y1="${f2(vO.y)}" x2="${f2(vQ.x)}" y2="${f2(vQ.y)}" stroke="#5b21b6" stroke-width="0.48" stroke-dasharray="1.2 0.7"/>`,
+            // 左上の直角印で長方形であることを明示
+            rightAngleMark(vB.x, vB.y, 270, ppp === 8 ? 2.6 : 3.2, "#475569", 0.34)
+          ];
+
+          if (!reverse) {
+            const kLbl = polar(vO.x, vO.y, rArc + (theta < 25 ? 6.8 : 5.2), theta / 2);
+            const aLbl = polar(vO.x, vO.y, rArc + (rem < 26 ? 6.5 : 4.8), 2 * theta + rem / 2);
+            svgParts.push(`<path d="${arcPath(vO.x, vO.y, rArc, 0, theta)}" fill="none" stroke="#334155" stroke-width="0.36"/>`);
+            svgParts.push(`<path d="${arcPath(vO.x, vO.y, rArc, theta, theta)}" fill="none" stroke="#7c3aed" stroke-width="0.34" stroke-dasharray="0.9 0.7"/>`);
+            svgParts.push(svgLabel(kLbl.x, kLbl.y, `${theta}°`, { size: fontSz, fill: "#0f172a" }));
+            svgParts.push(`<path d="${arcPath(vO.x, vO.y, rArc + 0.5, 2 * theta, rem)}" fill="none" stroke="#1e40af" stroke-width="0.54"/>`);
+            svgParts.push(svgLabel(aLbl.x, aLbl.y, "あ", { size: fontSz + 0.2, fill: "#1e40af" }));
+            svgParts.push(`<g class="svg-ans-only">`);
+            svgParts.push(`<path d="${arcPath(vO.x, vO.y, rArc + 0.5, 2 * theta, rem)}" fill="none" stroke="#dc2626" stroke-width="0.65"/>`);
+            svgParts.push(svgLabel(aLbl.x, aLbl.y, `${ans}°`, { size: fontSz + 0.2, fill: "#dc2626" }));
+            svgParts.push(`</g>`);
+          } else {
+            const kLbl = polar(vO.x, vO.y, rArc + (rem < 26 ? 6.5 : 4.8), 2 * theta + rem / 2);
+            const aLbl = polar(vO.x, vO.y, rArc + (theta < 25 ? 6.8 : 5.4), theta * 1.5);
+            svgParts.push(`<path d="${arcPath(vO.x, vO.y, rArc, 2 * theta, rem)}" fill="none" stroke="#334155" stroke-width="0.38"/>`);
+            svgParts.push(svgLabel(kLbl.x, kLbl.y, `${rem}°`, { size: fontSz, fill: "#0f172a" }));
+            svgParts.push(`<path d="${arcPath(vO.x, vO.y, rArc + 0.4, theta, theta)}" fill="none" stroke="#1e40af" stroke-width="0.54"/>`);
+            svgParts.push(`<path d="${arcPath(vO.x, vO.y, rArc + 0.4, 0, theta)}" fill="none" stroke="#7c3aed" stroke-width="0.34" stroke-dasharray="0.9 0.7"/>`);
+            svgParts.push(svgLabel(aLbl.x, aLbl.y, "あ", { size: fontSz + 0.2, fill: "#1e40af" }));
+            svgParts.push(`<g class="svg-ans-only">`);
+            svgParts.push(`<path d="${arcPath(vO.x, vO.y, rArc + 0.4, theta, theta)}" fill="none" stroke="#dc2626" stroke-width="0.65"/>`);
+            svgParts.push(svgLabel(aLbl.x, aLbl.y, `${ans}°`, { size: fontSz + 0.2, fill: "#dc2626" }));
+            svgParts.push(`</g>`);
+          }
+
+          svgParts.push(`<circle cx="${f2(vO.x)}" cy="${f2(vO.y)}" r="0.85" fill="#0f172a"/>`);
+          svgParts.push(`</svg>`);
+
+          return {
+            domain: "d4",
+            sig: `d4-fold90-${theta}-${reverse ? "rev" : "fwd"}`,
+            tag: "紙折り（直角）",
+            prompt: "長方形の紙の角を折り返しました。角「あ」は何度ですか。",
+            svg: svgParts.join(""),
+            answer: `${ans}°`,
+            isDraw: false,
+            hint: "",
+            explain: reverse
+              ? `長方形の角は90° → (90° − ${rem}°) ÷ 2 = ${ans}°`
+              : `長方形の角は90° → 90° − (${theta}° × 2) = ${ans}°`
+          };
+        }
+
+        /* --- 時計の針がつくる角（〇時ちょうど / 〇時半） --- */
+        const isHalf = type === "clockHalf";
+        const minute = isHalf ? 30 : 0;
+        const hour = isHalf ? randInt(1, 11) : randInt(1, 11);
+
+        // 時計の角度計算（12時=0°から時計回り）
+        const hClockDeg = (hour % 12) * 30 + (minute / 60) * 30;
+        const mClockDeg = minute * 6;
+        let diffSmall = Math.abs(hClockDeg - mClockDeg);
+        if (diffSmall > 180) diffSmall = 360 - diffSmall;
+
+        const canLarge = cfg.d4ClockLarge && diffSmall > 0 && diffSmall < 180;
+        const askLarge = canLarge && Math.random() < 0.32;
+        const ans = askLarge ? 360 - diffSmall : diffSmall;
+
+        // 数学座標（12時=90°、時計回りマイナス）
+        const hMathDeg = normDeg(90 - hClockDeg);
+        const mMathDeg = normDeg(90 - mClockDeg);
+
+        // hMathDeg と mMathDeg から CCW の開始角とスイープ角を決定
+        const ccwFromH = normDeg(mMathDeg - hMathDeg);
+        let arcStart, arcSweep;
+        if (ans === 180) {
+          arcStart = normDeg(hMathDeg);
+          arcSweep = 180;
+        } else if (Math.abs(ccwFromH - ans) < 0.1) {
+          arcStart = hMathDeg;
+          arcSweep = ccwFromH;
+        } else {
+          arcStart = mMathDeg;
+          arcSweep = 360 - ccwFromH;
+        }
+
+        const cx = W / 2;
+        const cy = H / 2;
+        const R = Math.min(W, H) * 0.445;
+
+        const svgParts = [
+          `<svg width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`,
+          `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(R)}" fill="#ffffff" stroke="#1e293b" stroke-width="0.65"/>`,
+          `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(R - 0.9)}" fill="none" stroke="#cbd5e1" stroke-width="0.22"/>`
+        ];
+
+        // 60分目盛り
+        for (let m = 0; m < 60; m++) {
+          const deg = 90 - m * 6;
+          const isHour = m % 5 === 0;
+          const pOut = polar(cx, cy, R - 1.1, deg);
+          const pIn = polar(cx, cy, R - (isHour ? 2.6 : 1.8), deg);
+          svgParts.push(`<line x1="${f2(pOut.x)}" y1="${f2(pOut.y)}" x2="${f2(pIn.x)}" y2="${f2(pIn.y)}" stroke="${isHour ? "#0f172a" : "#94a3b8"}" stroke-width="${isHour ? 0.42 : 0.2}"/>`);
+        }
+
+        // 1〜12 の数字
+        const numR = R * 0.74;
+        const numSize = Math.max(2.3, R * 0.165);
+        for (let h = 1; h <= 12; h++) {
+          const pNum = polar(cx, cy, numR, 90 - h * 30);
+          svgParts.push(`<text x="${f2(pNum.x)}" y="${f2(pNum.y)}" font-size="${f2(numSize)}" font-weight="800" fill="#1e293b" text-anchor="middle" dominant-baseline="central">${h}</text>`);
+        }
+
+        // 求める角の弧と扇形（薄塗り）
+        const arcR = R * 0.34;
+        svgParts.push(`<path d="${sectorPath(cx, cy, arcR, arcStart, arcSweep)}" fill="#dbeafe" fill-opacity="0.55"/>`);
+        svgParts.push(`<path d="${arcPath(cx, cy, arcR, arcStart, arcSweep)}" fill="none" stroke="#1e40af" stroke-width="0.5"/>`);
+
+        // 解答赤強調
+        svgParts.push(`<path class="svg-ans-only" d="${sectorPath(cx, cy, arcR, arcStart, arcSweep)}" fill="#fee2e2" fill-opacity="0.65"/>`);
+        svgParts.push(`<path class="svg-ans-only" d="${arcPath(cx, cy, arcR, arcStart, arcSweep)}" fill="none" stroke="#dc2626" stroke-width="0.6"/>`);
+
+        // 短針・長針
+        const pH = polar(cx, cy, R * 0.50, hMathDeg);
+        const pM = polar(cx, cy, R * 0.71, mMathDeg);
+        svgParts.push(`<line x1="${f2(cx)}" y1="${f2(cy)}" x2="${f2(pM.x)}" y2="${f2(pM.y)}" stroke="#0f172a" stroke-width="0.55" stroke-linecap="round"/>`);
+        svgParts.push(`<line x1="${f2(cx)}" y1="${f2(cy)}" x2="${f2(pH.x)}" y2="${f2(pH.y)}" stroke="#0f172a" stroke-width="0.92" stroke-linecap="round"/>`);
+        svgParts.push(`<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(Math.max(0.75, R * 0.048))}" fill="#0f172a"/>`);
+
+        // 「あ」ラベル
+        const lblDist = ans < 30 ? R * 0.54 : R * 0.44;
+        const pLbl = polar(cx, cy, lblDist, arcStart + arcSweep / 2);
+        const lSize = Math.max(2.7, R * 0.175);
+        svgParts.push(svgLabel(pLbl.x, pLbl.y, "あ", { size: f2(lSize), fill: "#1e40af", halo: 1.0 }));
+        svgParts.push(svgLabel(pLbl.x, pLbl.y, `${ans}°`, { size: f2(lSize), fill: "#dc2626", halo: 1.0, cls: "svg-ans-only" }));
+
+        svgParts.push(`</svg>`);
+
+        const timeLabel = isHalf ? `${hour}時30分` : `${hour}時ちょうど`;
+        const sizeLabel = askLarge ? "大きいほうの角" : (diffSmall === 180 ? "つくる角" : "小さいほうの角");
+
+        let explain;
+        if (!isHalf) {
+          const spaces = Math.round(ans / 30);
+          explain = `1時間(1目盛り)は30° → 30° × ${spaces} = ${ans}°`;
+        } else {
+          const hSpaces = Math.abs(hClockDeg - mClockDeg);
+          const smallFormula = hSpaces <= 180
+            ? `短針 ${hClockDeg}° と 長針 ${mClockDeg}° の差 = ${diffSmall}°`
+            : `360° − (${hClockDeg}° − ${mClockDeg}°) = ${diffSmall}°`;
+          explain = askLarge
+            ? `小さい角は ${diffSmall}° → 360° − ${diffSmall}° = ${ans}°`
+            : `30分で短針は15°進む。${smallFormula}`;
+        }
+
+        return {
+          domain: "d4",
+          sig: `d4-clock-${hour}:${minute}-${askLarge ? "L" : "S"}`,
+          tag: isHalf ? "時計（半）" : "時計（正時）",
+          prompt: `${timeLabel}のとき、針がつくる「あ」の角（${sizeLabel}）は何度ですか。`,
+          svg: svgParts.join(""),
+          answer: `${ans}°`,
+          isDraw: false,
+          hint: "",
+          explain
+        };
+      }
+
+      /* =================================================================
+         7. 設定値の取得・問題一括生成ロジック
+         ================================================================= */
+      function getConfig() {
+        const rawSheets = parseInt($("sheetCount").value, 10);
+        const sheetCount = isNaN(rawSheets) ? 1 : Math.min(20, Math.max(1, rawSheets));
+        $("sheetCount").value = sheetCount;
+
+        return {
+          title: ($("sheetTitle").value || "").trim() || "角の大きさ れんしゅうプリント",
+          sheetCount,
+          ppp: state.ppp,
+          distMode: state.distMode,
+          counts: { ...state.counts },
+          optName: $("optName").checked,
+          optDate: $("optDate").checked,
+          optScore: $("optScore").checked,
+          optSheetNo: $("optSheetNo").checked,
+          optDomainTag: $("optDomainTag").checked,
+          optAppendAnswers: $("optAppendAnswers").checked,
+
+          d1Enabled: $("d1Enabled").checked,
+          d1AcuteObtuse: $("d1AcuteObtuse").checked,
+          d1Reflex: $("d1Reflex").checked,
+          d1Draw: $("d1Draw").checked,
+          d1FlipRandom: $("d1FlipRandom").checked,
+          d1Step: 1,
+
+          d2Enabled: $("d2Enabled").checked,
+          d2Line180: $("d2Line180").checked,
+          d2Point360: $("d2Point360").checked,
+          d2Cross: $("d2Cross").checked,
+          d2UseRightMark: $("d2UseRightMark").checked,
+
+          d3Enabled: $("d3Enabled").checked,
+          d3Add: $("d3Add").checked,
+          d3Sub: $("d3Sub").checked,
+          d3Line: $("d3Line").checked,
+
+          d4Enabled: $("d4Enabled").checked,
+          d4FoldStrip: $("d4FoldStrip").checked,
+          d4Fold90: $("d4Fold90").checked,
+          d4ClockHour: $("d4ClockHour").checked,
+          d4ClockHalf: $("d4ClockHalf").checked,
+          d4ClockLarge: $("d4ClockLarge").checked
+        };
+      }
+
+      /** 有効な領域リストを取得 */
+      function getEnabledDomains(cfg) {
+        return DOMAIN_ORDER.filter(d => cfg[`${d}Enabled`]);
+      }
+
+      /** 1枚分のドメイン割当配列を返す */
+      function buildDomainPlan(cfg) {
+        const enabled = getEnabledDomains(cfg);
+        if (cfg.distMode === "custom") {
+          const list = [];
+          for (const d of enabled) {
+            const n = Math.max(0, cfg.counts[d] || 0);
+            for (let i = 0; i < n; i++) list.push(d);
+          }
+          return shuffle(list);
+        }
+        // 均等配分モード：なるべく全有効領域を均等に混ぜる
+        const plan = [];
+        const base = Math.floor(cfg.ppp / enabled.length);
+        let rem = cfg.ppp % enabled.length;
+        const shuffledEnabled = shuffle(enabled);
+        for (const d of shuffledEnabled) {
+          const n = base + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem--;
+          for (let i = 0; i < n; i++) plan.push(d);
+        }
+        // 並べ替え（同じ領域が連続しすぎないように）
+        return shuffle(plan);
+      }
+
+      /** 各領域のサブチェックが全部オフになっていないか検証 */
+      function validateConfig(cfg) {
+        const enabled = getEnabledDomains(cfg);
+        if (enabled.length === 0) {
+          return "少なくとも1つの出題領域にチェックを入れてください。";
+        }
+        if (cfg.d1Enabled && !cfg.d1AcuteObtuse && !cfg.d1Reflex && !cfg.d1Draw) {
+          return "領域1のサブパターンを1つ以上選択してください。";
+        }
+        if (cfg.d2Enabled && !cfg.d2Line180 && !cfg.d2Point360 && !cfg.d2Cross) {
+          return "領域2のサブパターンを1つ以上選択してください。";
+        }
+        if (cfg.d3Enabled && !cfg.d3Add && !cfg.d3Sub && !cfg.d3Line) {
+          return "領域3のサブパターンを1つ以上選択してください。";
+        }
+        if (cfg.d4Enabled && !cfg.d4FoldStrip && !cfg.d4Fold90 && !cfg.d4ClockHour && !cfg.d4ClockHalf) {
+          return "領域4のサブパターンを1つ以上選択してください。";
+        }
+        if (cfg.distMode === "custom") {
+          const sum = enabled.reduce((acc, d) => acc + (cfg.counts[d] || 0), 0);
+          if (sum !== cfg.ppp) {
+            return `領域別の問数合計（${sum}問）を、1枚あたりの問題数（${cfg.ppp}問）に合わせてください。`;
+          }
+        }
+        return null;
+      }
+
+      /** 問題生成ディスパッチャ */
+      function createProblem(domain, cfg, ppp) {
+        switch (domain) {
+          case "d1": return makeD1Problem(cfg, ppp);
+          case "d2": return makeD2Problem(cfg, ppp);
+          case "d3": return makeD3Problem(cfg, ppp);
+          case "d4": return makeD4Problem(cfg, ppp);
+          default:   return makeD2Problem(cfg, ppp);
+        }
+      }
+
+      /** 全シート一括生成（1枚内の重複を極力回避） */
+      function generateWorksheets() {
+        try {
+          const cfg = getConfig();
+          const err = validateConfig(cfg);
+          if (err) {
+            showToast(err, "warn");
+            return false;
+          }
+
+          const sheets = [];
+          for (let s = 0; s < cfg.sheetCount; s++) {
+            const plan = buildDomainPlan(cfg);
+            const usedSigs = new Set();
+            const problems = [];
+            for (const domain of plan) {
+              let prob = null;
+              for (let attempt = 0; attempt < 25; attempt++) {
+                const candidate = createProblem(domain, cfg, cfg.ppp);
+                if (!usedSigs.has(candidate.sig)) {
+                  prob = candidate;
+                  break;
+                }
+                if (!prob) prob = candidate;
+              }
+              usedSigs.add(prob.sig);
+              problems.push(prob);
+            }
+            sheets.push(problems);
+          }
+
+          state.generated = { config: cfg, sheets };
+          state.showAnswerSheets = cfg.optAppendAnswers;
+          renderPreview();
+          return true;
+        } catch (e) {
+          console.error(e);
+          showToast("プリントの作成中にエラーが発生しました。", "warn");
+          return false;
+        }
+      }
+
+      /* =================================================================
+         8. A4プレビューDOMレンダリング
+         ================================================================= */
+      function renderSingleSheet(problems, sheetIndex, totalSheets, cfg, isAnswerSheet) {
+        const pageNoBadge = cfg.optSheetNo
+          ? `<span class="sheet-no-badge">${isAnswerSheet ? "解答 " : ""}No. ${sheetIndex + 1} / ${totalSheets}</span>`
+          : "";
+
+        const metaFields = [];
+        if (cfg.optDate && !isAnswerSheet) {
+          metaFields.push(`<div class="meta-date"><span class="blank-s"></span>月<span class="blank-s"></span>日</div>`);
+        }
+        if (cfg.optName && !isAnswerSheet) {
+          metaFields.push(`<div class="meta-name"><span>なまえ</span><span class="blank-l"></span></div>`);
+        }
+        const scoreBox = (cfg.optScore && !isAnswerSheet)
+          ? `<div class="meta-score"><span class="score-space"></span>/ ${cfg.ppp}問</div>`
+          : "";
+
+        const metaRowHtml = (metaFields.length || scoreBox)
+          ? `<div class="sheet-meta-row"><div class="meta-fields">${metaFields.join("")}</div>${scoreBox}</div>`
+          : "";
+
+        const cardsHtml = problems.map((p, idx) => {
+          const tagHtml = cfg.optDomainTag ? `<span class="p-tag">${p.tag}</span>` : "";
+          const bottomHint = isAnswerSheet
+            ? `<div class="formula-hint answer-text">${p.explain}</div>`
+            : `<div class="formula-hint">${p.hint ? p.hint : `<span class="show-ans-only answer-text">${p.explain}</span>`}</div>`;
+
+          const tolHtml = p.toleranceNote
+            ? `<span class="ans-tol show-ans-only">${p.toleranceNote}</span>`
+            : "";
+
+          const ansBox = p.isDraw
+            ? `<div class="ans-wrap"><div class="ans-box"><span class="ans-slot is-draw"><span class="show-ans-only">赤線のように作図</span><span class="ans-placeholder" style="color:#64748b;font-weight:700;">※図に作図</span></span></div>${tolHtml}</div>`
+            : `<div class="ans-wrap"><div class="ans-box"><span>答え</span><span class="ans-slot"><span class="show-ans-only">${p.answer}</span></span></div>${tolHtml}</div>`;
+
+          return `
+            <div class="problem-card">
+              <div class="problem-top">
+                <span class="p-num">${idx + 1}</span>
+                <p class="p-text">${p.prompt}</p>
+                ${tagHtml}
+              </div>
+              <div class="problem-figure">${p.svg}</div>
+              <div class="problem-bottom">
+                ${bottomHint}
+                ${ansBox}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const clsList = ["a4-sheet"];
+        if (isAnswerSheet) clsList.push("is-answer-sheet");
+        if (!isAnswerSheet && state.showInlineAnswers) clsList.push("show-answers");
+
+        return `
+          <section class="${clsList.join(" ")}" data-kind="${isAnswerSheet ? "answer" : "problem"}">
+            <header class="sheet-header ${isAnswerSheet ? "answer-header" : ""}">
+              <div class="sheet-title-row">
+                <div class="sheet-title-wrap">
+                  <span class="sheet-grade-badge ${isAnswerSheet ? "answer-badge" : ""}">${isAnswerSheet ? "解答・解説" : "小4 算数"}</span>
+                  <h2 class="sheet-title ${isAnswerSheet ? "answer-title" : ""}">${escapeHtml(cfg.title)}${isAnswerSheet ? "【こたえ】" : ""}</h2>
+                </div>
+                ${pageNoBadge}
+              </div>
+              ${metaRowHtml}
+              ${!isAnswerSheet && cfg.ppp <= 6 ? `<p class="sheet-lead">※「あ」の角度を求めましょう。分度器の問題・作図は誤差±1°まで許容します（印刷倍率100%）。</p>` : ""}
+            </header>
+
+            <div class="problems-grid ppp-${cfg.ppp}">
+              ${cardsHtml}
+            </div>
+
+            <footer class="sheet-footer">
+              <span>${isAnswerSheet ? "※分度器で測る問題・作図する問題は、誤差±1°まで許容しています。" : "※分度器で測る問題・作図する問題は、印刷倍率100%で出力してください。"}</span>
+              <span>角の大きさ 学習プリント（${isAnswerSheet ? "解答用" : "問題用"}）</span>
+            </footer>
+          </section>
+        `;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /** プレビュー画面全体を描画・改ページクラス更新 */
+      function renderPreview() {
+        if (!state.generated) return;
+        const { config, sheets } = state.generated;
+        const container = $("sheetsContainer");
+        const parts = [];
+
+        sheets.forEach((probs, i) => {
+          parts.push(renderSingleSheet(probs, i, sheets.length, config, false));
+        });
+
+        if (state.showAnswerSheets) {
+          sheets.forEach((probs, i) => {
+            parts.push(renderSingleSheet(probs, i, sheets.length, config, true));
+          });
+        }
+
+        container.innerHTML = parts.join("");
+        updatePageBreakClasses();
+        syncPreviewToolbar();
+      }
+
+      /** 最終ページ以外に改ページクラスを付与（余計な白紙ページ防止） */
+      function updatePageBreakClasses() {
+        const all = Array.from(document.querySelectorAll("#sheetsContainer .a4-sheet"));
+        all.forEach((el, i) => {
+          el.classList.toggle("has-page-break", i < all.length - 1);
+        });
+      }
+
+      function syncPreviewToolbar() {
+        if (!state.generated) return;
+        const { config, sheets } = state.generated;
+        const ansCount = state.showAnswerSheets ? sheets.length : 0;
+        const totalPages = sheets.length + ansCount;
+
+        $("previewMetaInfo").textContent = `問題${sheets.length}枚（${config.ppp}問/枚）`;
+        $("previewPageBadge").textContent = `${totalPages}ページ出力`;
+
+        const ansBtn = $("toggleAnswersBtn");
+        ansBtn.classList.toggle("active-answer", state.showInlineAnswers);
+        ansBtn.setAttribute("aria-pressed", String(state.showInlineAnswers));
+        $("toggleAnswersLabel").textContent = state.showInlineAnswers ? "解答を隠す" : "解答を表示";
+
+        const sheetBtn = $("toggleAnswerSheetsBtn");
+        sheetBtn.setAttribute("aria-pressed", String(state.showAnswerSheets));
+        $("toggleAnswerSheetsLabel").textContent = state.showAnswerSheets ? "末尾解答：表示中" : "末尾解答：非表示";
+      }
+
+      /* =================================================================
+         9. 画面切替 & 設定画面UI同期
+         ================================================================= */
+      function switchScreen(target) {
+        if (target === "preview" && !state.generated) {
+          if (!generateWorksheets()) return;
+        }
+        state.screen = target;
+        const isSettings = target === "settings";
+        document.body.classList.toggle("mode-settings", isSettings);
+        document.body.classList.toggle("mode-preview", !isSettings);
+        $("settingsScreen").classList.toggle("hidden", !isSettings);
+        $("previewScreen").classList.toggle("hidden", isSettings);
+        $("tabSettings").classList.toggle("active", isSettings);
+        $("tabPreview").classList.toggle("active", !isSettings);
+        if (!isSettings) {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+      }
+
+      /** 現在の有効領域と1枚あたりの問題数から個別問数を自動バランス配分 */
+      function autoBalanceCustomCounts() {
+        const enabled = DOMAIN_ORDER.filter(d => $(`${d}Enabled`).checked);
+        DOMAIN_ORDER.forEach(d => { state.counts[d] = 0; });
+        if (enabled.length === 0) return;
+        const base = Math.floor(state.ppp / enabled.length);
+        let rem = state.ppp % enabled.length;
+        enabled.forEach(d => {
+          state.counts[d] = base + (rem > 0 ? 1 : 0);
+          if (rem > 0) rem--;
+        });
+      }
+
+      /** 設定画面のバッジ・サマリー・カード状態を同期 */
+      function syncSettingsUI() {
+        const rawSheets = parseInt($("sheetCount").value, 10);
+        const sheets = isNaN(rawSheets) ? 1 : Math.min(20, Math.max(1, rawSheets));
+        const append = $("optAppendAnswers").checked;
+        const totalProbs = sheets * state.ppp;
+
+        $("topbarStatus").innerHTML = `合計 <strong>${totalProbs}問</strong>（${state.ppp}問 × ${sheets}枚）`;
+        $("summaryDetail").textContent = append ? `問題${sheets}枚 ＋ 解答${sheets}枚` : `問題${sheets}枚のみ`;
+        $("summaryPages").textContent = `全 ${append ? sheets * 2 : sheets} ページ`;
+
+        const isCustom = state.distMode === "custom";
+        $("distEvenBtn").classList.toggle("active", !isCustom);
+        $("distCustomBtn").classList.toggle("active", isCustom);
+
+        let sum = 0;
+        DOMAIN_ORDER.forEach(d => {
+          const enabled = $(`${d}Enabled`).checked;
+          const card = document.querySelector(`.domain-card[data-domain="${d}"]`);
+          card.classList.toggle("enabled", enabled);
+          const stepper = $(`${d}Stepper`);
+          stepper.classList.toggle("disabled", !isCustom || !enabled);
+          if (!enabled) state.counts[d] = 0;
+          $(`${d}CountVal`).textContent = isCustom ? state.counts[d] : "均等";
+          if (enabled) sum += state.counts[d];
+        });
+
+        const badge = $("customCountBadge");
+        const fixBtn = $("autoFixCountBtn");
+        if (isCustom) {
+          badge.classList.remove("hidden");
+          badge.textContent = `合計 ${sum} / ${state.ppp}問`;
+          const mismatch = sum !== state.ppp;
+          badge.classList.toggle("warn", mismatch);
+          fixBtn.classList.toggle("hidden", !mismatch);
+        } else {
+          badge.classList.add("hidden");
+          fixBtn.classList.add("hidden");
+        }
+      }
+
+      /* =================================================================
+         10. イベントリスナー登録
+         ================================================================= */
+      function bindEvents() {
+        // タブ切替
+        $("tabSettings").addEventListener("click", () => switchScreen("settings"));
+        $("tabPreview").addEventListener("click", () => switchScreen("preview"));
+        $("backToSettingsBtn").addEventListener("click", () => switchScreen("settings"));
+
+        // プリント作成ボタン
+        $("generateBtn").addEventListener("click", () => {
+          state.showInlineAnswers = false;
+          if (generateWorksheets()) {
+            switchScreen("preview");
+            const cfg = state.generated.config;
+            showToast(`${cfg.sheetCount}枚分のプリントを作成しました！`, "success");
+          }
+        });
+
+        // 作り直すボタン
+        $("regenerateBtn").addEventListener("click", () => {
+          if (generateWorksheets()) {
+            showToast("新しい問題パターンで作り直しました。", "success");
+          }
+        });
+
+        // 解答の表示/非表示（問題紙への赤字オーバーレイ切替）
+        $("toggleAnswersBtn").addEventListener("click", () => {
+          state.showInlineAnswers = !state.showInlineAnswers;
+          const problemSheets = document.querySelectorAll('#sheetsContainer .a4-sheet[data-kind="problem"]');
+          problemSheets.forEach(el => el.classList.toggle("show-answers", state.showInlineAnswers));
+          syncPreviewToolbar();
+        });
+
+        // 末尾の解答ページ有無をプレビュー上で即座に切替
+        $("toggleAnswerSheetsBtn").addEventListener("click", () => {
+          state.showAnswerSheets = !state.showAnswerSheets;
+          renderPreview();
+        });
+
+        // A4印刷
+        $("printBtn").addEventListener("click", () => {
+          try {
+            updatePageBreakClasses();
+            window.print();
+          } catch (e) {
+            showToast("印刷ダイアログを開けませんでした。ブラウザの印刷機能をお使いください。", "warn");
+          }
+        });
+
+        // 配分モード切替
+        $("distEvenBtn").addEventListener("click", () => {
+          state.distMode = "even";
+          syncSettingsUI();
+        });
+        $("distCustomBtn").addEventListener("click", () => {
+          state.distMode = "custom";
+          autoBalanceCustomCounts();
+          syncSettingsUI();
+        });
+        $("autoFixCountBtn").addEventListener("click", () => {
+          autoBalanceCustomCounts();
+          syncSettingsUI();
+        });
+
+        // 領域ごとの問数ステッパー
+        document.querySelectorAll(".stepper button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const d = btn.dataset.step;
+            const dir = parseInt(btn.dataset.dir, 10);
+            const next = Math.min(state.ppp, Math.max(0, (state.counts[d] || 0) + dir));
+            state.counts[d] = next;
+            syncSettingsUI();
+          });
+        });
+
+        // 領域有効/無効チェック
+        DOMAIN_ORDER.forEach(d => {
+          $(`${d}Enabled`).addEventListener("change", () => {
+            if (state.distMode === "custom") {
+              autoBalanceCustomCounts();
+            }
+            syncSettingsUI();
+          });
+        });
+
+        // 1枚あたりの問題数切替
+        document.querySelectorAll("[data-ppp]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-ppp]").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.ppp = parseInt(btn.dataset.ppp, 10);
+            if (state.distMode === "custom") {
+              autoBalanceCustomCounts();
+            }
+            syncSettingsUI();
+          });
+        });
+
+        // 作成枚数クイック入力
+        document.querySelectorAll("[data-sheets]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            $("sheetCount").value = btn.dataset.sheets;
+            syncSettingsUI();
+          });
+        });
+
+        $("sheetCount").addEventListener("input", syncSettingsUI);
+        $("sheetCount").addEventListener("change", () => {
+          const v = parseInt($("sheetCount").value, 10);
+          $("sheetCount").value = isNaN(v) ? 1 : Math.min(20, Math.max(1, v));
+          syncSettingsUI();
+        });
+        $("optAppendAnswers").addEventListener("change", syncSettingsUI);
+      }
+
+      // 初期化
+      function init() {
+        autoBalanceCustomCounts();
+        bindEvents();
+        syncSettingsUI();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
